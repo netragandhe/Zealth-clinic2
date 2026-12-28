@@ -315,15 +315,36 @@ export default function HeadAdminClinics({ store: propStore }) {
     await fetchClinicsFromBackend()
   }
 
-  const handleDeleteClinic = async (record) => {
-    if (record && record.id) {
-      await backendFetch(`/super-admin/clinics/${record.id}`, {
-        method: 'DELETE'
-      })
-    }
-    store.deleteClinic(record.id)
-    toast.success(`Clinic ${record.name} suspended.`)
-    fetchClinicsFromBackend()
+  const handleDeleteClinic = (record) => {
+    if (!record || !record.id) return
+    Modal.confirm({
+      title: `Delete clinic "${record.name}"?`,
+      content: 'This will permanently remove this clinic from the list. Are you sure?',
+      okText: 'Delete',
+      okType: 'danger',
+      cancelText: 'Cancel',
+      onOk: async () => {
+        try {
+          const res = await backendFetch(`/super-admin/clinics/${record.id}`, {
+            method: 'DELETE'
+          })
+          if (!res || !res.success) {
+            toast.error(res?.message || 'Failed to delete clinic')
+            return
+          }
+          store.deleteClinic(record.id)
+          if (selectedClinic?.id === record.id) {
+            setShowProfile(false)
+            setSelectedClinic(null)
+          }
+          toast.success(`Clinic ${record.name} deleted successfully!`)
+          await fetchClinicsFromBackend()
+        } catch (err) {
+          console.error('Failed to delete clinic:', err)
+          toast.error(err?.message || 'Failed to delete clinic')
+        }
+      }
+    })
   }
 
   const startEditingClinic = (clinic) => {
