@@ -51,6 +51,7 @@ import {
 } from '@ant-design/icons'
 import { toast } from 'react-hot-toast'
 import logoImg from '../assets/logo2.png'
+import logoDarkImg from '../assets/logo2-dark.png'
 import { useClinicStore } from '../store/clinicStore'
 import api from '../api/axios'
 import FloatingChatDrawer from '../features/chat/components/FloatingChatDrawer'
@@ -1236,7 +1237,7 @@ export default function DashboardLayout({ children }) {
         >
           {/* Sidebar Header (Logo) */}
           <div className="h-16 flex items-center justify-between px-6 border-b" style={{ borderColor: darkMode ? '#1E2E4A' : '#F1F5F9' }}>
-            <img src={logoImg} alt="ZealthOS Logo" className="h-6.5 w-26 object-cover object-left" />
+            <img src={darkMode ? logoDarkImg : logoImg} alt="ZealthOS Logo" className="h-6.5 w-26 object-cover object-left" />
             <button
               onClick={() => setMobileMenuOpen(false)}
               className="text-slate-400 hover:text-slate-600 dark:hover:text-white border-none bg-transparent cursor-pointer p-1 text-sm font-bold"
@@ -1326,7 +1327,7 @@ export default function DashboardLayout({ children }) {
 
             {/* Logo */}
             <Link to={`/${rolePrefix}/dashboard`} className="flex items-center select-none flex-shrink-0">
-              <img src={logoImg} alt="ZealthOS Logo" className="h-6.5 w-26 object-cover object-left" />
+              <img src={darkMode ? logoDarkImg : logoImg} alt="ZealthOS Logo" className="h-6.5 w-26 object-cover object-left" />
             </Link>
           </div>
 

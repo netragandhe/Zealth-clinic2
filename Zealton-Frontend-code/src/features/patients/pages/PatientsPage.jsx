@@ -255,10 +255,14 @@ export default function PatientsPage() {
   return (
     <div>
       {/* ── Header + Controls ── */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+      <div
+        className={`flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6 ${
+          isPractitioner ? 'bg-[#8C4BFF] border border-[#7B3DE8] p-6 rounded-2xl shadow-sm' : ''
+        }`}
+      >
         <div>
-          <h2 className="text-xl font-extrabold text-slate-800 dark:text-white m-0">Clients</h2>
-          <p className="text-slate-400 text-xs mt-0.5 font-semibold">
+          <h2 className={`text-xl font-extrabold m-0 ${isPractitioner ? 'text-white' : 'text-slate-800 dark:text-white'}`}>Clients</h2>
+          <p className={`text-xs mt-0.5 font-semibold ${isPractitioner ? 'text-white/85' : 'text-slate-400'}`}>
             {isPractitioner
               ? 'Viewing clients assigned under your clinical care'
               : 'Manage your clients and their details.'}
@@ -266,12 +270,12 @@ export default function PatientsPage() {
           
           {/* Practitioner Access Isolation Indicator */}
           {isPractitioner && (
-            <div className="flex items-center gap-2 mt-3 bg-purple-50 dark:bg-purple-950/40 p-1.5 px-3 rounded-xl w-fit border border-purple-200 dark:border-purple-800">
-              <span className="text-xs font-bold text-[#8C4BFF] flex items-center gap-1.5">
+            <div className="flex items-center gap-2 mt-3 bg-white/15 p-1.5 px-3 rounded-xl w-fit border border-white/25">
+              <span className="text-xs font-bold text-white flex items-center gap-1.5">
                 <SafetyCertificateOutlined style={{ fontSize: 13 }} />
                 My Assigned Clients ({baseList.length})
               </span>
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 border-l border-purple-200 dark:border-purple-800 pl-2">
+              <span className="text-[10px] text-white/80 border-l border-white/25 pl-2">
                 Clinical Access Controls Active
               </span>
             </div>

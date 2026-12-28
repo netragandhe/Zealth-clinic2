@@ -1300,26 +1300,45 @@ const updateAppointment = async (req, res, next) => {
     if (branchId !== undefined) updateData.branchId = branchId
     if (branchName !== undefined) updateData.branchName = branchName
     if (date !== undefined) updateData.date = date
+
+    const hasTimeChanged = (rawIncoming, existingVal) => {
+      const inTrim = String(rawIncoming ?? '').trim()
+      const exTrim = String(existingVal ?? '').trim()
+      if (inTrim === exTrim) return false
+      const normIn = normalizeTimeTo24h(rawIncoming)
+      const normEx = normalizeTimeTo24h(existingVal)
+      if (normIn && normEx && normIn === normEx) return false
+      return true
+    }
+
+    let startChanged = false
     if (startTime !== undefined || time !== undefined) {
       const rawStart = startTime !== undefined ? startTime : time
-      const normStart = normalizeTimeTo24h(rawStart)
-      if (!normStart) {
-        return res.status(400).json({
-          success: false,
-          message: `Invalid start time "${rawStart}". Expected HH:mm or hh:mm AM/PM.`,
-        })
+      if (hasTimeChanged(rawStart, existingAppt.startTime)) {
+        startChanged = true
+        const normStart = normalizeTimeTo24h(rawStart)
+        if (!normStart) {
+          return res.status(400).json({
+            success: false,
+            message: `Invalid start time "${rawStart}". Expected HH:mm or hh:mm AM/PM.`,
+          })
+        }
+        updateData.startTime = normStart
       }
-      updateData.startTime = normStart
     }
+    let endChanged = false
     if (endTime !== undefined && endTime !== null && String(endTime).trim() !== '') {
-      const normEnd = normalizeTimeTo24h(endTime)
-      if (!normEnd) {
-        return res.status(400).json({
-          success: false,
-          message: `Invalid end time "${endTime}". Expected HH:mm or hh:mm AM/PM.`,
-        })
+      if (hasTimeChanged(endTime, existingAppt.endTime)) {
+        endChanged = true
+        const normEnd = normalizeTimeTo24h(endTime)
+        if (!normEnd) {
+          return res.status(400).json({
+            success: false,
+            message: `Invalid end time "${endTime}". Expected HH:mm or hh:mm AM/PM.`,
+          })
+        }
+        updateData.endTime = normEnd
       }
-      updateData.endTime = normEnd
     }
     if (status !== undefined) updateData.status = status
     if (location !== undefined) updateData.location = location
@@ -1340,30 +1359,56 @@ const updateAppointment = async (req, res, next) => {
     const effectivePracId = updateData.practitionerId !== undefined ? updateData.practitionerId : existingAppt.practitionerId
     const effectivePracName = updateData.practitionerName !== undefined ? updateData.practitionerName : existingAppt.practitionerName
 
-    if (timeToMinutes(effectiveStart) !== null && timeToMinutes(effectiveEnd) !== null && timeToMinutes(effectiveEnd) <= timeToMinutes(effectiveStart)) {
-      return res.status(400).json({
-        success: false,
-        message: 'End time must be after start time.',
-      })
-    }
+    const dateChanged = date !== undefined && String(date) !== String(existingAppt.date)
+    const pracChanged =
+      (updateData.practitionerId !== undefined && updateData.practitionerId !== existingAppt.practitionerId) ||
+      ((updateData.practitionerId === undefined || !effectivePracId) &&
+        updateData.practitionerName !== undefined &&
+        String(updateData.practitionerName || '').trim() !== String(existingAppt.practitionerName || '').trim())
+    const wasCancelled = String(existingAppt.status || '').trim().toLowerCase() === 'cancelled'
+    const willBeCancelled = String(effectiveStatus || '').trim().toLowerCase() === 'cancelled'
+    const reactivated = wasCancelled && !willBeCancelled
+    const needsScheduleCheck = dateChanged || startChanged || endChanged || pracChanged || reactivated
 
-    if (String(effectiveStatus || '').trim().toLowerCase() !== 'cancelled' && (effectivePracId || effectivePracName)) {
-      const conflict = await findOverlappingAppointment({
-        prismaClient: prisma,
-        clinicId: userClinicId || existingAppt.clinicId,
-        practitionerId: effectivePracId,
-        practitionerName: effectivePracName,
-        date: effectiveDate,
-        startTime: effectiveStart,
-        endTime: effectiveEnd,
-        excludeId: id,
-      })
-      if (conflict) {
-        return res.status(409).json({
+    if (needsScheduleCheck && !willBeCancelled) {
+      if (!normalizeTimeTo24h(effectiveStart)) {
+        return res.status(400).json({
           success: false,
-          isConflict: true,
-          message: `${effectivePracName || 'This practitioner'} already has an overlapping appointment (${conflict.startTime}${conflict.endTime ? ` - ${conflict.endTime}` : ''}) on ${effectiveDate}.`,
+          message: `Invalid start time "${effectiveStart}". Expected HH:mm or hh:mm AM/PM.`,
         })
+      }
+      const rawEndToCheck = updateData.endTime !== undefined ? updateData.endTime : existingAppt.endTime
+      if (rawEndToCheck !== undefined && rawEndToCheck !== null && String(rawEndToCheck).trim() !== '' && !normalizeTimeTo24h(rawEndToCheck)) {
+        return res.status(400).json({
+          success: false,
+          message: `Invalid end time "${rawEndToCheck}". Expected HH:mm or hh:mm AM/PM.`,
+        })
+      }
+      if (timeToMinutes(effectiveStart) !== null && timeToMinutes(effectiveEnd) !== null && timeToMinutes(effectiveEnd) <= timeToMinutes(effectiveStart)) {
+        return res.status(400).json({
+          success: false,
+          message: 'End time must be after start time.',
+        })
+      }
+
+      if (effectivePracId || effectivePracName) {
+        const conflict = await findOverlappingAppointment({
+          prismaClient: prisma,
+          clinicId: userClinicId || existingAppt.clinicId,
+          practitionerId: effectivePracId,
+          practitionerName: effectivePracName,
+          date: effectiveDate,
+          startTime: effectiveStart,
+          endTime: effectiveEnd,
+          excludeId: id,
+        })
+        if (conflict) {
+          return res.status(409).json({
+            success: false,
+            isConflict: true,
+            message: `${effectivePracName || 'This practitioner'} already has an overlapping appointment (${conflict.startTime}${conflict.endTime ? ` - ${conflict.endTime}` : ''}) on ${effectiveDate}.`,
+          })
+        }
       }
     }
 

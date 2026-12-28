@@ -36,6 +36,7 @@ const { Dragger } = Upload
 
 export default function DocumentsPage() {
   const store = useClinicStore()
+  const isPractitioner = store.userRole === 'practitioner' || (typeof window !== 'undefined' && window.location.pathname.startsWith('/practitioner'))
   const [searchText, setSearchText] = useState('')
   const [typeFilter, setTypeFilter] = useState(undefined)
   const [statusFilter, setStatusFilter] = useState(undefined)
@@ -630,18 +631,22 @@ startxref
       
       {/* ── Top Header and Controls ── */}
       <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
+        <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${isPractitioner ? 'bg-[#8C4BFF] border border-[#7B3DE8] p-6 rounded-2xl shadow-sm' : ''}`}>
           <div>
-            <h1 className="text-2xl font-extrabold text-slate-800 dark:text-white m-0 tracking-tight">
+            <h1 className={`text-2xl font-extrabold m-0 tracking-tight ${isPractitioner ? 'text-white' : 'text-slate-800 dark:text-white'}`}>
               Documents
             </h1>
-            <p className="text-xs text-slate-400 m-0 mt-0.5">Central repository for clinical files, auto-synced with client records and dispatch workflow.</p>
+            <p className={`text-xs m-0 mt-0.5 ${isPractitioner ? 'text-white/85 font-semibold' : 'text-slate-400'}`}>Central repository for clinical files, auto-synced with client records and dispatch workflow.</p>
           </div>
           
           {/* Add Document button */}
           <button
             onClick={handleOpenAddModal}
-            className="bg-[#8C4BFF] hover:bg-[#7B3DE8] text-white font-bold h-10 px-5 rounded-xl flex items-center gap-2 cursor-pointer border-none shadow text-xs transition-colors duration-150"
+            className={`font-bold h-10 px-5 rounded-xl flex items-center gap-2 cursor-pointer border-none shadow text-xs transition-colors duration-150 ${
+              isPractitioner
+                ? 'bg-white text-[#8C4BFF] hover:bg-white/90'
+                : 'bg-[#8C4BFF] hover:bg-[#7B3DE8] text-white'
+            }`}
           >
             <PlusOutlined style={{ fontSize: 13 }} />
             <span>Add Document</span>

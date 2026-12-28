@@ -21,6 +21,7 @@ export default function ContactsPage() {
   const [form] = Form.useForm()
 
   const basePath = window.location.pathname.split('/')[1] ? `/${window.location.pathname.split('/')[1]}` : '/clinic'
+  const isPractitioner = store.userRole === 'practitioner' || window.location.pathname.startsWith('/practitioner')
 
   const fetchContactsData = async () => {
     setLoading(true)
@@ -92,10 +93,14 @@ export default function ContactsPage() {
   return (
     <div>
       {/* ── Header ── */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+      <div
+        className={`flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6 ${
+          isPractitioner ? 'bg-[#8C4BFF] border border-[#7B3DE8] p-6 rounded-2xl shadow-sm' : ''
+        }`}
+      >
         <div>
-          <h2 className="text-xl font-extrabold text-slate-800 dark:text-white m-0">Contacts</h2>
-          <p className="text-slate-400 text-xs mt-0.5 font-semibold">Manage contact details</p>
+          <h2 className={`text-xl font-extrabold m-0 ${isPractitioner ? 'text-white' : 'text-slate-800 dark:text-white'}`}>Contacts</h2>
+          <p className={`text-xs mt-0.5 font-semibold ${isPractitioner ? 'text-white/85' : 'text-slate-400'}`}>Manage contact details</p>
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full lg:w-auto">

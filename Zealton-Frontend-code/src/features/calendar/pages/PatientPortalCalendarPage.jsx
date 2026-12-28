@@ -801,7 +801,7 @@ function PatientPortalCalendarPageInner({ store, navigate, location }) {
     e.dataTransfer.setData('text/plain', apptId)
   }
 
-  const handleDrop = (e, dayObj, h, m) => {
+  const handleDrop = async (e, dayObj, h, m) => {
     e.preventDefault()
     const apptId = e.dataTransfer.getData('text/plain')
     const appt = store.appointments.find(a => a.id === apptId)
@@ -814,8 +814,13 @@ function PatientPortalCalendarPageInner({ store, navigate, location }) {
         time: `${hh}:${mm}`,
         endTime: appt.endTime ? dayjs(`${dayObj.format('YYYY-MM-DD')}T${hh}:${mm}`).add(1, 'hour').format('HH:mm') : undefined
       }
-      store.updateAppointment(updated)
-      toast.success(`Rescheduled ${appt.patientName} to ${dayObj.format('D MMM')} at ${hh}:${mm}`)
+      try {
+        await store.updateAppointment(updated)
+        toast.success(`Rescheduled ${appt.patientName} to ${dayObj.format('D MMM')} at ${hh}:${mm}`)
+      } catch (err) {
+        console.error('Failed to reschedule appointment:', err)
+        toast.error(err?.response?.data?.message || err?.message || 'Failed to save rescheduled appointment.')
+      }
     }
   }
 
@@ -1183,7 +1188,7 @@ function PatientPortalCalendarPageInner({ store, navigate, location }) {
                           <div
                             key={prac.id}
                             className={`h-full min-h-[44px] p-0.5 ${pracIdx > 0 ? 'border-l border-slate-100/60 dark:border-slate-800/60' : ''} flex flex-col gap-1`}
-                            onClick={(e) => {
+                            onClick={async (e) => {
                               if (e.target === e.currentTarget) {
                                 const hh = String(h).padStart(2, '0')
                                 const mm = String(m).padStart(2, '0')
@@ -1201,10 +1206,15 @@ function PatientPortalCalendarPageInner({ store, navigate, location }) {
                                       endTime: appt.endTime ? dayjs(`${day.format('YYYY-MM-DD')}T${hh}:${mm}`).add(1, 'hour').format('HH:mm') : undefined,
                                       practitionerId: prac.id
                                     };
-                                    store.updateAppointment(updated);
-                                    toast.success(`Rescheduled ${appt.patientName} to ${day.format('D MMM')} at ${hh}:${mm}`);
-                                    setActiveIndicationBanner(null);
-                                    navigate(location.pathname, { replace: true });
+                                    try {
+                                      await store.updateAppointment(updated);
+                                      toast.success(`Rescheduled ${appt.patientName} to ${day.format('D MMM')} at ${hh}:${mm}`);
+                                      setActiveIndicationBanner(null);
+                                      navigate(location.pathname, { replace: true });
+                                    } catch (err) {
+                                      console.error('Failed to reschedule appointment:', err);
+                                      toast.error(err?.response?.data?.message || err?.message || 'Failed to reschedule appointment.');
+                                    }
                                     return;
                                   }
                                 }

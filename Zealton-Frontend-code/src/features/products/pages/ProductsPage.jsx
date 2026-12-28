@@ -17,6 +17,7 @@ export default function ProductsPage() {
   const [submitting, setSubmitting] = useState(false)
   const [editProduct, setEditProduct] = useState(null)
   const [form] = Form.useForm()
+  const isPractitioner = store.userRole === 'practitioner' || (typeof window !== 'undefined' && window.location.pathname.startsWith('/practitioner'))
 
   const fetchProductsData = async () => {
     setLoading(true)
@@ -190,8 +191,8 @@ export default function ProductsPage() {
     <div className="w-full h-full bg-white dark:bg-slate-900 p-4 sm:p-6 md:p-8">
       {modalOpen ? (
         <div className="max-w-4xl">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-2 border-b border-slate-100 dark:border-slate-800">
-            <h1 className="text-[22px] sm:text-[28px] font-bold text-[#344E41] dark:text-[#A3B18A] m-0">
+          <div className={`flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 ${isPractitioner ? 'bg-[#8C4BFF] border border-[#7B3DE8] p-6 rounded-2xl shadow-sm' : 'pb-2 border-b border-slate-100 dark:border-slate-800'}`}>
+            <h1 className={`text-[22px] sm:text-[28px] font-bold m-0 ${isPractitioner ? 'text-white' : 'text-[#344E41] dark:text-[#A3B18A]'}`}>
               {editProduct ? 'Edit product' : 'New product'}
             </h1>
             <div className="flex gap-2 w-full sm:w-auto justify-end">
@@ -248,8 +249,8 @@ export default function ProductsPage() {
       ) : (
         <>
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
-            <h1 className="text-[22px] sm:text-[28px] font-bold text-[#344E41] dark:text-[#A3B18A] m-0">Products</h1>
+          <div className={`flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6 ${isPractitioner ? 'bg-[#8C4BFF] border border-[#7B3DE8] p-6 rounded-2xl shadow-sm' : ''}`}>
+            <h1 className={`text-[22px] sm:text-[28px] font-bold m-0 ${isPractitioner ? 'text-white' : 'text-[#344E41] dark:text-[#A3B18A]'}`}>Products</h1>
             <div className="flex flex-wrap gap-2 w-full sm:w-auto">
               <Button
                 onClick={() => setShowArchived(!showArchived)}

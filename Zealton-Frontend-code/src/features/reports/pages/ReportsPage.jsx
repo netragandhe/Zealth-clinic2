@@ -432,35 +432,56 @@ export default function ReportsPage() {
   ]
 
   const visibleStats = statsList
+  const isPractitioner = store.userRole === 'practitioner' || (typeof window !== 'undefined' && window.location.pathname.startsWith('/practitioner'))
 
   return (
     <div className="w-full min-h-full p-8 transition-colors duration-300" style={{ backgroundColor: darkMode ? '#0B1120' : '#F8FAFC' }}>
       {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5 no-print mb-6">
+      <div
+        className={`flex flex-col md:flex-row md:items-center justify-between gap-4 no-print mb-6 ${
+          isPractitioner
+            ? 'bg-[#8C4BFF] border border-[#7B3DE8] p-6 rounded-2xl shadow-sm'
+            : 'border-b border-slate-200 dark:border-slate-800 pb-5'
+        }`}
+      >
         <div>
-          <h1 className="text-3xl font-extrabold m-0 tracking-tight" style={{ color: darkMode ? '#FFFFFF' : '#0E1B33' }}>
+          <h1
+            className={`text-3xl font-extrabold m-0 tracking-tight ${isPractitioner ? 'text-white' : ''}`}
+            style={isPractitioner ? undefined : { color: darkMode ? '#FFFFFF' : '#0E1B33' }}
+          >
             Performance Overview Dashboard
           </h1>
-          <p className="text-sm mt-1" style={{ color: darkMode ? '#94A3B8' : '#475569' }}>
+          <p
+            className={`text-sm mt-1 ${isPractitioner ? 'text-white/85' : ''}`}
+            style={isPractitioner ? undefined : { color: darkMode ? '#94A3B8' : '#475569' }}
+          >
             Real-time analytics, utilization rates, and financial reports across all locations.
           </p>
         </div>
         <div className="flex items-center gap-4 flex-wrap">
-          <div className="text-xs font-semibold text-slate-400">
+          <div className={`text-xs font-semibold ${isPractitioner ? 'text-white/85' : 'text-slate-400'}`}>
             Last updated: {dayjs().format('DD MMM YYYY, h:mm A')}
           </div>
 
           <div className="flex gap-2">
             <button 
               onClick={handleExportCSV}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-none cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-bold border-none cursor-pointer transition-colors ${
+                isPractitioner
+                  ? 'bg-white/15 hover:bg-white/25 text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+              }`}
             >
               <DownloadOutlined />
               <span>CSV</span>
             </button>
             <button 
               onClick={handleDownloadPDF}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-bold bg-[#8C4BFF] hover:bg-[#7b3fe0] text-white border-none cursor-pointer transition-colors"
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-bold border-none cursor-pointer transition-colors ${
+                isPractitioner
+                  ? 'bg-white text-[#8C4BFF] hover:bg-white/90'
+                  : 'bg-[#8C4BFF] hover:bg-[#7b3fe0] text-white'
+              }`}
             >
               <FileTextOutlined />
               <span>PDF</span>

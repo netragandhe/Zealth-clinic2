@@ -236,15 +236,15 @@ export default function PractitionerDashboard({ store, navigate }) {
   return (
     <div className="space-y-6 animate-fade-in font-sans">
       {/* Top Banner Control Panel */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-850 p-6 rounded-2xl shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="bg-[#8C4BFF] border border-[#7B3DE8] p-6 rounded-2xl shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-[#8C4BFF]/10 text-[#8C4BFF] mb-2 tracking-wider">
+          <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-white/20 text-white mb-2 tracking-wider">
             Treating Clinician Workspace
           </span>
-          <h1 className="text-2xl font-black text-slate-800 dark:text-white m-0">
+          <h1 className="text-2xl font-black text-white m-0">
             Practitioner dashboard
           </h1>
-          <p className="text-slate-400 dark:text-slate-400 text-xs mt-1.5 font-semibold">
+          <p className="text-white/85 text-xs mt-1.5 font-semibold">
             Manage your appointments, notes and reports.
           </p>
         </div>
@@ -253,7 +253,7 @@ export default function PractitionerDashboard({ store, navigate }) {
         <div className="relative" ref={customiseRef}>
           <button
             onClick={() => setCustomiseOpen(!customiseOpen)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-bold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 shadow-sm cursor-pointer hover:border-[#8C4BFF] hover:text-[#8C4BFF] transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-bold bg-white/15 hover:bg-white/25 text-white border-white/30 shadow-sm cursor-pointer transition-colors"
           >
             <SlidersOutlined />
             <span>Customise</span>

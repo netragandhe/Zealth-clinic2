@@ -232,25 +232,31 @@ export default function AppointmentDetailsModal({ open, onCancel, appointment, o
     try {
       await store.updateAppointment(updated)
       toast.success(`Appointment reassigned to ${newPracName}!`)
+      setIsEditing(false)
+      if (onEditSuccess) onEditSuccess(updated)
     } catch (err) {
       console.error('Failed to update appointment:', err)
-      toast.error('Failed to update appointment')
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to update appointment')
     }
-    setIsEditing(false)
-    if (onEditSuccess) onEditSuccess(updated)
   }
 
-  const handleRescheduleSubmit = (values) => {
+  const handleRescheduleSubmit = async (values) => {
     const updated = {
       ...appointment,
       date: values.date.format('YYYY-MM-DD'),
       time: values.time.format('HH:mm'),
+      startTime: values.time.format('HH:mm'),
       endTime: values.endTime.format('HH:mm'),
     }
-    store.updateAppointment(updated)
-    toast.success('Appointment rescheduled!')
-    setIsRescheduling(false)
-    if (onEditSuccess) onEditSuccess(updated)
+    try {
+      await store.updateAppointment(updated)
+      toast.success('Appointment rescheduled!')
+      setIsRescheduling(false)
+      if (onEditSuccess) onEditSuccess(updated)
+    } catch (err) {
+      console.error('Failed to reschedule appointment:', err)
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to reschedule appointment')
+    }
   }
 
   const handleAddInvoice = () => {
@@ -327,34 +333,49 @@ export default function AppointmentDetailsModal({ open, onCancel, appointment, o
     navigate(`${basePath}/invoices`)
   }
 
-  const handleToggleDoNotInvoice = () => {
+  const handleToggleDoNotInvoice = async () => {
     const isCurrentlyDNI = appointment.invoiceStatus === 'Do Not Invoice'
     const updated = {
       ...appointment,
       invoiceStatus: isCurrentlyDNI ? 'Not Invoiced' : 'Do Not Invoice'
     }
-    store.updateAppointment(updated)
-    toast.success(isCurrentlyDNI ? 'Marked for invoicing' : 'Marked as Do Not Invoice')
-    if (onEditSuccess) onEditSuccess(updated)
+    try {
+      await store.updateAppointment(updated)
+      toast.success(isCurrentlyDNI ? 'Marked for invoicing' : 'Marked as Do Not Invoice')
+      if (onEditSuccess) onEditSuccess(updated)
+    } catch (err) {
+      console.error('Failed to update invoice status:', err)
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to update invoice status')
+    }
   }
 
-  const handleMarkArrived = () => {
+  const handleMarkArrived = async () => {
     if (appointment?.status === 'Cancelled') return
     const updated = { ...appointment, status: 'Arrived' }
-    store.updateAppointment(updated)
-    toast.success(`${appointment.patientName} marked as Arrived!`)
-    if (onEditSuccess) onEditSuccess(updated)
+    try {
+      await store.updateAppointment(updated)
+      toast.success(`${appointment.patientName} marked as Arrived!`)
+      if (onEditSuccess) onEditSuccess(updated)
+    } catch (err) {
+      console.error('Failed to mark appointment as Arrived:', err)
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to mark appointment as Arrived')
+    }
   }
 
-  const handleMarkDNA = () => {
+  const handleMarkDNA = async () => {
     if (appointment?.status === 'Cancelled') return
     const updated = { ...appointment, status: 'DNA' }
-    store.updateAppointment(updated)
-    toast.success(`${appointment.patientName} marked as Did Not Arrive (DNA)!`)
-    if (onEditSuccess) onEditSuccess(updated)
+    try {
+      await store.updateAppointment(updated)
+      toast.success(`${appointment.patientName} marked as Did Not Arrive (DNA)!`)
+      if (onEditSuccess) onEditSuccess(updated)
+    } catch (err) {
+      console.error('Failed to mark appointment as DNA:', err)
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to mark appointment as DNA')
+    }
   }
 
-  const handleConfirmCancelAppointment = () => {
+  const handleConfirmCancelAppointment = async () => {
     if (!selectedCancelReason) {
       toast.error('Please select a reason for cancellation')
       return
@@ -365,13 +386,18 @@ export default function AppointmentDetailsModal({ open, onCancel, appointment, o
       cancellationReason: selectedCancelReason,
       cancellationNotes: cancelNotes || ''
     }
-    store.updateAppointment(updated)
-    toast.success('Appointment cancelled successfully!')
-    setCancelModalOpen(false)
-    setSelectedCancelReason('')
-    setCancelNotes('')
-    if (onEditSuccess) onEditSuccess(updated)
-    onCancel()
+    try {
+      await store.updateAppointment(updated)
+      toast.success('Appointment cancelled successfully!')
+      setCancelModalOpen(false)
+      setSelectedCancelReason('')
+      setCancelNotes('')
+      if (onEditSuccess) onEditSuccess(updated)
+      onCancel()
+    } catch (err) {
+      console.error('Failed to cancel appointment:', err)
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to cancel appointment')
+    }
   }
 
   const handleArchive = () => {

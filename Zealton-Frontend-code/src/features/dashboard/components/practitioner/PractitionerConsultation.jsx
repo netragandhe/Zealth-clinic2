@@ -478,22 +478,30 @@ export default function PractitionerConsultation({ patientId: propPatientId, cli
 
   if (!patient) {
     return (
-      <div className="bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-850 p-12 rounded-2xl shadow-sm flex flex-col items-center justify-center text-center space-y-4 font-sans h-[400px]">
-        <div className="w-16 h-16 bg-[#8C4BFF]/10 text-[#8C4BFF] rounded-2xl flex items-center justify-center text-2xl mb-2">
-          <UserOutlined />
+      <div className="space-y-6 font-sans">
+        <div className="bg-[#8C4BFF] border border-[#7B3DE8] p-6 rounded-2xl shadow-sm">
+          <h2 className="text-xl font-black text-white m-0">Consultations</h2>
+          <p className="text-white/85 text-xs mt-1 font-semibold">
+            Start a new clinical consultation or jump to your client directory.
+          </p>
         </div>
-        <h2 className="text-xl font-black text-slate-800 dark:text-white m-0">Start a New Consultation</h2>
-        <p className="text-slate-500 font-semibold text-sm max-w-md">
-          Consultation dictation is now located inside the Client Profile tab for a better workflow.
-        </p>
-        <Button
-          type="primary"
-          onClick={() => navigate(`${basePath}/patients`)}
-          className="mt-4 rounded-xl font-bold h-10 px-6 text-white border-none"
-          style={{ backgroundColor: '#8C4BFF' }}
-        >
-          Go to Client Directory
-        </Button>
+        <div className="bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-850 p-12 rounded-2xl shadow-sm flex flex-col items-center justify-center text-center space-y-4 font-sans h-[400px]">
+          <div className="w-16 h-16 bg-[#8C4BFF]/10 text-[#8C4BFF] rounded-2xl flex items-center justify-center text-2xl mb-2">
+            <UserOutlined />
+          </div>
+          <h2 className="text-xl font-black text-slate-800 dark:text-white m-0">Start a New Consultation</h2>
+          <p className="text-slate-500 font-semibold text-sm max-w-md">
+            Consultation dictation is now located inside the Client Profile tab for a better workflow.
+          </p>
+          <Button
+            type="primary"
+            onClick={() => navigate(`${basePath}/patients`)}
+            className="mt-4 rounded-xl font-bold h-10 px-6 text-white border-none"
+            style={{ backgroundColor: '#8C4BFF' }}
+          >
+            Go to Client Directory
+          </Button>
+        </div>
       </div>
     )
   }

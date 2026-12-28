@@ -17,6 +17,7 @@ export default function WaitlistPage() {
   const [loading, setLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [form] = Form.useForm()
+  const isPractitioner = store.userRole === 'practitioner' || (typeof window !== 'undefined' && window.location.pathname.startsWith('/practitioner'))
 
   const fetchWaitlistData = async () => {
     setLoading(true)
@@ -192,6 +193,14 @@ export default function WaitlistPage() {
 
   return (
     <div className="space-y-6">
+      {isPractitioner && (
+        <div className="bg-[#8C4BFF] border border-[#7B3DE8] p-6 rounded-2xl shadow-sm">
+          <h2 className="text-xl font-extrabold text-white m-0">Waitlist</h2>
+          <p className="text-white/85 text-xs mt-0.5 font-semibold">
+            Manage clients waiting for an appointment slot.
+          </p>
+        </div>
+      )}
       {/* ── Top controls bar matching screenshot ── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Search */}

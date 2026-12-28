@@ -270,10 +270,10 @@ export default function PractitionerTasks() {
   return (
     <div className="space-y-6 font-sans">
       {/* Header */}
-      <div className="flex justify-between items-center bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-850 p-5 rounded-2xl shadow-sm flex-wrap gap-4 select-none">
+      <div className="flex justify-between items-center bg-[#8C4BFF] border border-[#7B3DE8] p-6 rounded-2xl shadow-sm flex-wrap gap-4 select-none">
         <div>
-          <h2 className="text-xl font-black text-slate-800 dark:text-white m-0">Clinical Tasks Board</h2>
-          <p className="text-slate-400 text-xs mt-1 font-semibold">
+          <h2 className="text-xl font-black text-white m-0">Clinical Tasks Board</h2>
+          <p className="text-white/85 text-xs mt-1 font-semibold">
             Track follow-ups, diagnostic reports, and funding renewal review checklists with customizable categories.
           </p>
         </div>
@@ -281,19 +281,19 @@ export default function PractitionerTasks() {
           <Button
             icon={<TagOutlined />}
             onClick={() => setManageCategoriesOpen(true)}
-            className="rounded-xl font-bold h-10 border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200"
+            className="rounded-xl font-bold h-10 bg-white/15 border-white/30 text-xs text-white hover:!bg-white/25 hover:!text-white hover:!border-white/50"
           >
             Edit Categories
           </Button>
           <Button 
             type="primary" 
             icon={<PlusOutlined />} 
-            style={{ backgroundColor: '#8C4BFF', borderColor: '#8C4BFF' }}
+            style={{ backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', color: '#8C4BFF' }}
             onClick={() => {
               taskForm.resetFields()
               setModalOpen(true)
             }}
-            className="rounded-xl font-bold h-10 text-white text-xs shadow-sm"
+            className="rounded-xl font-bold h-10 text-xs shadow-sm"
           >
             Add Checklist Task
           </Button>

@@ -1,6 +1,8 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { Select, Input, Button, Card, Tag, Modal, Form, DatePicker, TimePicker, Badge, Calendar, Popover } from 'antd'
+import { Select, Input, Button, Card, Tag, Modal, Form, DatePicker, TimePicker, Badge, Calendar, Popover, Switch, ConfigProvider } from 'antd'
+import enGB from 'antd/locale/en_GB'
+import enUS from 'antd/locale/en_US'
 import {
   SearchOutlined,
   LeftOutlined,
@@ -30,11 +32,19 @@ import {
   VideoCameraFilled,
 } from '@ant-design/icons'
 import { useClinicStore } from '../../../store/clinicStore'
+import { getPractitioners } from '../api/clinicAdminApi'
+import {
+  WEEK_START_STORAGE_KEY,
+  getTodayLocal,
+  getVisibleCalendarDays,
+  filterValidPractitionerIds,
+} from '../../../utils/calendarDateUtils'
 import AppointmentModal from '../components/NewScheduleModal'
 import AppointmentDetailsModal from '../components/AppointmentDetailsModal'
 import { isPractitionerAvailable } from '../../../utils/availabilityHelper'
 import { toast } from 'react-hot-toast'
 import dayjs from 'dayjs'
+import 'dayjs/locale/en'
 import 'dayjs/locale/en-gb'
 dayjs.locale('en-gb')
 
@@ -680,14 +690,28 @@ export default function PractitionerCalendarPage() {
 function PractitionerCalendarPageInner({ store, navigate, location }) {
 
   // Base configurations states
-  const [weekStart, setWeekStart] = useState(() => dayjs().startOf('week'))
-  const [selectedActiveDay, setSelectedActiveDay] = useState(null)
+  const [weekStart, setWeekStart] = useState(() => getTodayLocal())
+  const [selectedActiveDay, setSelectedActiveDay] = useState(() => getTodayLocal())
+  const [weekStartsOnMonday, setWeekStartsOnMonday] = useState(() => {
+    try {
+      const saved = localStorage.getItem(WEEK_START_STORAGE_KEY)
+      if (saved !== null) return saved === 'true'
+    } catch (e) {}
+    return true // Preserve existing en-gb Monday-start default
+  })
+  const [practitionersLoading, setPractitionersLoading] = useState(false)
   const [viewMode, setViewMode] = useState('7 Days')
   const [slotMode, setSlotMode] = useState('60-minute slots')
   const [searchVal, setSearchVal] = useState('')
   const [selectedAppt, setSelectedAppt] = useState(null)
   const [detailsVisible, setDetailsVisible] = useState(false)
   const [visibleDaysSelected, setVisibleDaysSelected] = useState(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(WEEK_START_STORAGE_KEY, String(weekStartsOnMonday))
+    } catch (e) {}
+  }, [weekStartsOnMonday])
 
   // Custom work hours (Default: 9:00am - 5:00pm)
   const [workStartHour, setWorkStartHour] = useState(9)
@@ -753,24 +777,47 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
     }
   }, [selectedPractitioners])
 
-  // Ensure calendar defaults to logged-in practitioner when store.practitioners loads and load live DB appointments
+  // Load live DB appointments and clinic practitioners on mount (fixes first-login empty sidebar & slot clicks)
   useEffect(() => {
+    let active = true
     if (store.fetchAppointments) {
       store.fetchAppointments()
     }
+    const loadPractitioners = async () => {
+      if (!store.practitioners || store.practitioners.length === 0) {
+        setPractitionersLoading(true)
+      }
+      try {
+        const res = await getPractitioners()
+        if (active && res && res.success && Array.isArray(res.data)) {
+          if (typeof store.setPractitioners === 'function') {
+            store.setPractitioners(res.data)
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load practitioners for calendar sidebar:', err)
+      } finally {
+        if (active) setPractitionersLoading(false)
+      }
+    }
+    loadPractitioners()
+    return () => { active = false }
+  }, [])
+
+  // Ensure calendar defaults to logged-in practitioner when store.practitioners loads
+  useEffect(() => {
     if (store.practitioners && store.practitioners.length > 0) {
+      let validSaved = []
       const saved = localStorage.getItem('zealth_practitioner_calendar_selected')
-      let hasValidSaved = false
       if (saved) {
         try {
           const parsed = JSON.parse(saved)
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setSelectedPractitioners(parsed)
-            hasValidSaved = true
-          }
+          validSaved = filterValidPractitionerIds(parsed, store.practitioners)
         } catch (e) {}
       }
-      if (!hasValidSaved) {
+      if (validSaved.length > 0) {
+        setSelectedPractitioners(validSaved)
+      } else {
         const loggedInIds = getLoggedInPractitionerId(store.practitioners)
         if (loggedInIds.length > 0) {
           setSelectedPractitioners(loggedInIds)
@@ -782,7 +829,7 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
   const [createModalVisible, setCreateModalVisible] = useState(false)
   const [defaultSlot, setDefaultSlot] = useState(null)
 
-  const today = dayjs()
+  const today = getTodayLocal()
 
   // Calculate navigations based on selected view mode
   const prevWeek = () => {
@@ -795,7 +842,11 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
     else if (viewMode === '30 Days') setWeekStart(d => d.add(1, 'month'))
     else setWeekStart(d => d.add(7, 'day'))
   }
-  const goToday = () => setWeekStart(dayjs().startOf('week'))
+  const goToday = () => {
+    const now = getTodayLocal()
+    setWeekStart(now)
+    setSelectedActiveDay(now)
+  }
 
   const intervalMin = slotMode === '15-minute slots' ? 15 : slotMode === '30-minute slots' ? 30 : 60
   const slotHeight = slotMode === '15-minute slots' ? 32 : slotMode === '30-minute slots' ? 44 : 76
@@ -814,31 +865,10 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
     return slots
   }, [intervalMin, workStartHour, workEndHour])
 
-  // Get active days of calendar depending on current view mode
+  // Get active days of calendar depending on current view mode & week-start preference
   const visibleDays = useMemo(() => {
-    let days = []
-    if (viewMode === '1 Day') {
-      days = [weekStart]
-    } else if (viewMode === '5 Days') {
-      const start = weekStart.day(1) // Monday
-      days = Array.from({ length: 5 }, (_, i) => start.add(i, 'day'))
-    } else if (viewMode === '7 Days') {
-      const start = weekStart.day(1) // Monday
-      days = Array.from({ length: 7 }, (_, i) => start.add(i, 'day'))
-    } else if (viewMode === '14 Days') {
-      const start = weekStart.day(1) // Monday
-      days = Array.from({ length: 14 }, (_, i) => start.add(i, 'day'))
-    } else if (viewMode === '30 Days') {
-      const start = weekStart.startOf('month')
-      days = Array.from({ length: 30 }, (_, i) => start.add(i, 'day'))
-    } else {
-      const start = weekStart.day(1)
-      days = Array.from({ length: 7 }, (_, i) => start.add(i, 'day'))
-    }
-
-    if (viewMode === '1 Day' || viewMode === '7 Days' || viewMode === '14 Days' || viewMode === '30 Days') return days
-    return days.filter(d => visibleDaysSelected.includes(d.format('dddd')))
-  }, [weekStart, viewMode, visibleDaysSelected])
+    return getVisibleCalendarDays(weekStart, viewMode, weekStartsOnMonday, visibleDaysSelected)
+  }, [weekStart, viewMode, weekStartsOnMonday, visibleDaysSelected])
 
   // Filter appointments
   const filteredAppts = useMemo(() => {
@@ -1052,7 +1082,7 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
         toast.success(`Rescheduled ${appt.patientName || 'Appointment'} to ${dayObj.format('D MMM')} at ${hh}:${mm}`)
       } catch (err) {
         console.error('Failed to reschedule appointment:', err)
-        toast.error('Failed to save rescheduled appointment.')
+        toast.error(err?.response?.data?.message || err?.message || 'Failed to save rescheduled appointment.')
       }
     }
   }
@@ -1281,6 +1311,18 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
                     </Select>
                   </div>
                 </div>
+                <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <div>
+                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 block">Start week on Monday</span>
+                    <span className="text-[10px] text-slate-400">Off starts weeks on Sunday</span>
+                  </div>
+                  <Switch
+                    size="small"
+                    checked={weekStartsOnMonday}
+                    onChange={setWeekStartsOnMonday}
+                    style={{ backgroundColor: weekStartsOnMonday ? '#8C4BFF' : undefined }}
+                  />
+                </div>
               </div>
             }
           >
@@ -1302,60 +1344,69 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
               Quick Navigation
             </span>
             <div className="border border-slate-100 dark:border-slate-800 rounded-xl p-2 bg-slate-50/50 dark:bg-slate-950/20">
-              <Calendar
-                fullscreen={false}
-                value={weekStart}
-                onChange={(val) => {
-                  setWeekStart(val)
-                  setSelectedActiveDay(val)
-                }}
-                headerRender={({ value, onChange }) => {
-                  return (
-                    <div className="flex justify-between items-center mb-2 px-1 select-none">
-                      <span className="font-extrabold text-xs text-slate-700 dark:text-slate-200">
-                        {value.format('MMM YYYY')}
-                      </span>
-                      <div className="flex gap-1">
-                        <Button
-                          size="small"
-                          shape="circle"
-                          icon={<LeftOutlined style={{ fontSize: 9 }} />}
-                          onClick={() => onChange(value.clone().subtract(1, 'month'))}
-                        />
-                        <Button
-                          size="small"
-                          shape="circle"
-                          icon={<RightOutlined style={{ fontSize: 9 }} />}
-                          onClick={() => onChange(value.clone().add(1, 'month'))}
-                        />
+              <ConfigProvider locale={weekStartsOnMonday ? enGB : enUS}>
+                <Calendar
+                  fullscreen={false}
+                  value={(selectedActiveDay || today).locale(weekStartsOnMonday ? 'en-gb' : 'en')}
+                  onChange={(val) => {
+                    const normalized = val.startOf('day')
+                    setWeekStart(normalized)
+                    setSelectedActiveDay(normalized)
+                  }}
+                  headerRender={({ value, onChange }) => {
+                    return (
+                      <div className="flex justify-between items-center mb-2 px-1 select-none">
+                        <span className="font-extrabold text-xs text-slate-700 dark:text-slate-200">
+                          {value.format('MMM YYYY')}
+                        </span>
+                        <div className="flex gap-1">
+                          <Button
+                            size="small"
+                            shape="circle"
+                            icon={<LeftOutlined style={{ fontSize: 9 }} />}
+                            onClick={() => onChange(value.clone().subtract(1, 'month'))}
+                          />
+                          <Button
+                            size="small"
+                            shape="circle"
+                            icon={<RightOutlined style={{ fontSize: 9 }} />}
+                            onClick={() => onChange(value.clone().add(1, 'month'))}
+                          />
+                        </div>
                       </div>
-                    </div>
-                  )
-                }}
-              />
+                    )
+                  }}
+                />
+              </ConfigProvider>
             </div>
             <div className="mt-4 border-t border-slate-50 dark:border-slate-800 pt-4 flex-grow">
               <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-2 select-none">
                 Practitioners
               </span>
               <div className="space-y-2 overflow-y-auto max-h-[250px] pr-2">
-                {store.practitioners?.map(p => (
-                  <label key={p.id} className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={selectedPractitioners.includes(p.id)}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setSelectedPractitioners([...selectedPractitioners, p.id])
-                        } else {
-                          setSelectedPractitioners(selectedPractitioners.filter(id => id !== p.id))
-                        }
-                      }}
-                      className="accent-[#8C4BFF]"
-                    />
-                    <span className="truncate">{p.name}</span>
-                  </label>
-                ))}
+                {practitionersLoading && (!store.practitioners || store.practitioners.length === 0) ? (
+                  <p className="text-[11px] text-slate-400 font-medium m-0">Loading practitioners...</p>
+                ) : (!store.practitioners || store.practitioners.length === 0) ? (
+                  <p className="text-[11px] text-slate-400 font-medium m-0">No practitioners found for this clinic.</p>
+                ) : (
+                  store.practitioners.map(p => (
+                    <label key={p.id} className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={selectedPractitioners.includes(p.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedPractitioners([...selectedPractitioners, p.id])
+                          } else {
+                            setSelectedPractitioners(selectedPractitioners.filter(id => id !== p.id))
+                          }
+                        }}
+                        className="accent-[#8C4BFF]"
+                      />
+                      <span className="truncate">{p.name}</span>
+                    </label>
+                  ))
+                )}
               </div>
             </div>
           </div>
@@ -1445,9 +1496,22 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
                           key={dayIdx}
                           className={`border-r border-slate-100 last:border-r-0 p-0 cursor-pointer transition-colors grid dark:border-slate-800 ${isSelected ? 'bg-[#8C4BFF]/10 dark:bg-[#8C4BFF]/10' : isToday ? 'bg-blue-500/5' : 'hover:bg-slate-50/60 dark:hover:bg-slate-800/40'
                             }`}
-                          style={{ gridTemplateColumns: `repeat(${activePractitionerObjects.length}, 1fr)` }}
+                          style={{ gridTemplateColumns: `repeat(${Math.max(1, activePractitionerObjects.length)}, 1fr)` }}
                           onDragOver={e => e.preventDefault()}
                           onDrop={e => handleDrop(e, day, h, m)}
+                          onClick={(e) => {
+                            if (activePractitionerObjects.length === 0 && e.target === e.currentTarget) {
+                              const hh = String(h).padStart(2, '0')
+                              const mm = String(m).padStart(2, '0')
+                              setDefaultSlot({
+                                date: day.format('YYYY-MM-DD'),
+                                time: `${hh}:${mm}`,
+                                patientId: preselectedPatient ? preselectedPatient.id : (patientIdParam || undefined),
+                                patientName: preselectedPatient ? (preselectedPatient.fullName || preselectedPatient.name) : undefined
+                              })
+                              setCreateModalVisible(true)
+                            }
+                          }}
                         >
                           {activePractitionerObjects.map((prac, pracIdx) => {
                             const pracAppts = appts.filter(a => 
@@ -1475,7 +1539,7 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
                                       ? 'bg-slate-50/50 dark:bg-slate-950/30'
                                       : ''
                                 }`}
-                                onClick={(e) => {
+                                onClick={async (e) => {
                                   if (e.target === e.currentTarget) {
                                     if (isDayOff) {
                                       toast.error(`${prac.name || 'Practitioner'} is unavailable on ${day.format('dddd')}s (Per Clinic Availability Settings).`, {
@@ -1507,10 +1571,15 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
                                           endTime: appt.endTime ? dayjs(`${day.format('YYYY-MM-DD')}T${hh}:${mm}`).add(1, 'hour').format('HH:mm') : undefined,
                                           practitionerId: prac.id
                                         };
-                                        store.updateAppointment(updated);
-                                        toast.success(`Rescheduled ${appt.patientName} to ${day.format('D MMM')} at ${hh}:${mm}`);
-                                        setActiveIndicationBanner(null);
-                                        navigate(location.pathname, { replace: true });
+                                        try {
+                                          await store.updateAppointment(updated);
+                                          toast.success(`Rescheduled ${appt.patientName} to ${day.format('D MMM')} at ${hh}:${mm}`);
+                                          setActiveIndicationBanner(null);
+                                          navigate(location.pathname, { replace: true });
+                                        } catch (err) {
+                                          console.error('Failed to reschedule appointment:', err);
+                                          toast.error(err?.response?.data?.message || err?.message || 'Failed to reschedule appointment.');
+                                        }
                                         return;
                                       }
                                     }

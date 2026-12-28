@@ -873,23 +873,23 @@ export default function PractitionerNotesReports({ patientId, clientPatient } = 
   return (
     <div className="space-y-6 font-sans select-none">
       {/* Header */}
-      <div className="flex justify-between items-center bg-white dark:bg-slate-900 border border-slate-150 p-5 rounded-2xl shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 bg-[#8C4BFF] border border-[#7B3DE8] p-6 rounded-2xl shadow-sm">
         <div>
-          <h2 className="text-xl font-black text-slate-800 dark:text-white m-0">Clinical Notes & Reports</h2>
-          <p className="text-slate-400 text-xs mt-1 font-semibold">
+          <h2 className="text-xl font-black text-white m-0">Clinical Notes & Reports</h2>
+          <p className="text-white/85 text-xs mt-1 font-semibold">
             Approve pending {isSoapSpecialty ? 'SOAP' : 'clinical'} notes, draft progress summaries, and manage profession-specific templates.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <Button
             icon={<SettingOutlined />}
             size="small"
             onClick={() => setAiConfigModalOpen(true)}
-            className="rounded-full text-xs font-bold border-slate-200 dark:border-slate-700 hover:border-[#8C4BFF]"
+            className="rounded-full text-xs font-bold bg-white/15 text-white border-white/30 hover:!bg-white/25 hover:!text-white hover:!border-white/50"
           >
             AI Structure & Prompt Rules
           </Button>
-          <Tag color="cyan" className="m-0 border-none font-bold text-xs uppercase px-3 py-1 rounded-full">
+          <Tag className="m-0 border-none bg-white/20 text-white font-bold text-xs uppercase px-3 py-1 rounded-full">
             Active Mode: {activeSpecialty}
           </Tag>
         </div>

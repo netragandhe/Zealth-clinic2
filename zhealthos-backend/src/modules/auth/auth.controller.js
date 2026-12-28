@@ -218,6 +218,7 @@ const register = async (req, res, next) => {
 
     const cleanEmail = email.toLowerCase().trim()
     const requestedPlanInput = (plan && String(plan).trim()) ? String(plan).trim() : 'Basic'
+    const isRequestedBasic = requestedPlanInput.toLowerCase() === 'basic'
     const rawCycle = (billingCycle && String(billingCycle).trim().toLowerCase()) || 'monthly'
     const chosenCycle = rawCycle === 'yearly' ? 'Yearly' : (rawCycle === 'annual' ? 'Annual' : 'Monthly')
     const isYearly = chosenCycle === 'Yearly' || chosenCycle === 'Annual'
@@ -229,17 +230,20 @@ const register = async (req, res, next) => {
     const matchedPlan = activePlans.find(
       (p) => String(p.name || '').trim().toLowerCase() === requestedPlanInput.toLowerCase()
     )
-    if (!matchedPlan) {
+    if (!matchedPlan && !isRequestedBasic) {
       return res.status(400).json({
         success: false,
         message: `Selected subscription plan "${requestedPlanInput}" is invalid or inactive.`,
       })
     }
 
-    const planPrice = isYearly
-      ? (typeof matchedPlan.yearlyPrice === 'number' ? matchedPlan.yearlyPrice : matchedPlan.monthlyPrice * 12)
-      : matchedPlan.monthlyPrice
-    const isBasicPlan = String(matchedPlan.name || '').trim().toLowerCase() === 'basic'
+    const planName = matchedPlan ? matchedPlan.name : 'Basic'
+    const planPrice = matchedPlan
+      ? (isYearly
+          ? (typeof matchedPlan.yearlyPrice === 'number' ? matchedPlan.yearlyPrice : matchedPlan.monthlyPrice * 12)
+          : matchedPlan.monthlyPrice)
+      : 0
+    const isBasicPlan = String(planName).trim().toLowerCase() === 'basic'
 
     // 1. Check if user with email already exists
     const existingUser = await prisma.user.findUnique({
@@ -260,7 +264,7 @@ const register = async (req, res, next) => {
     const pendingPlanUpgrade = isBasicPlan
       ? null
       : {
-          requestedPlan: matchedPlan.name,
+          requestedPlan: planName,
           billingCycle: chosenCycle,
           quotedAmount: planPrice,
           requestedAt: new Date().toISOString(),
@@ -285,7 +289,7 @@ const register = async (req, res, next) => {
         password,
       },
       subscriptionData: {
-        plan: matchedPlan.name,
+        plan: planName,
         billingCycle: chosenCycle,
         amount: planPrice,
         status: isBasicPlan ? 'Active' : 'Pending Approval',
@@ -294,7 +298,7 @@ const register = async (req, res, next) => {
         category: 'Registration',
         action: isBasicPlan
           ? `New Clinic registered: ${organization.trim()} (Basic)`
-          : `New Clinic registered: ${organization.trim()} on Basic (Upgrade to ${matchedPlan.name} pending approval)`,
+          : `New Clinic registered: ${organization.trim()} on Basic (Upgrade to ${planName} pending approval)`,
         actor: fullName.trim(),
         role: 'CLINIC_ADMIN',
         severity: 'Info',
@@ -321,7 +325,7 @@ const register = async (req, res, next) => {
       success: true,
       message: isBasicPlan
         ? 'Organization registered successfully!'
-        : `Organization registered on the Basic plan! Your upgrade request to ${matchedPlan.name} is pending Super Admin approval.`,
+        : `Organization registered on the Basic plan! Your upgrade request to ${planName} is pending Super Admin approval.`,
       data: {
         user: {
           id: user.id,
@@ -339,7 +343,7 @@ const register = async (req, res, next) => {
           tier: clinic.tier,
         },
         upgradePending: !isBasicPlan,
-        requestedPlan: isBasicPlan ? null : matchedPlan.name,
+        requestedPlan: isBasicPlan ? null : planName,
         accessToken,
         refreshToken
       }

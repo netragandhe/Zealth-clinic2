@@ -979,15 +979,16 @@ export const useClinicStore = create((set, get) => ({
       travel: tObj,
       travelDetails: tObj,
     }
-    try {
-      if (updated.id && !String(updated.id).startsWith('a_')) {
-        const role = (get().userRole || '').toLowerCase()
-        const isPatient = role === 'patient' || window.location.pathname.startsWith('/patient')
-        const endpoint = isPatient ? `/api/patient/appointments/${updated.id}/reschedule` : role === 'practitioner' ? `/api/practitioner/appointments/${updated.id}` : `/api/clinic-admin/appointments/${updated.id}`
+    if (updated.id && !String(updated.id).startsWith('a_')) {
+      const role = (get().userRole || '').toLowerCase()
+      const isPatient = role === 'patient' || window.location.pathname.startsWith('/patient')
+      const endpoint = isPatient ? `/api/patient/appointments/${updated.id}/reschedule` : role === 'practitioner' ? `/api/practitioner/appointments/${updated.id}` : `/api/clinic-admin/appointments/${updated.id}`
+      try {
         await api.put(endpoint, normalized)
+      } catch (err) {
+        console.error('❌ Error updating appointment in DB:', err?.response?.status, err?.message)
+        throw err
       }
-    } catch (err) {
-      console.error('❌ Error updating appointment in DB:', err?.response?.status, err?.message)
     }
     set((state) => ({
       appointments: (state.appointments || []).map((a) => (a.id === updated.id ? { ...a, ...normalized } : a)),
