@@ -1170,6 +1170,25 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
           pointer-events: none !important;
           visibility: hidden !important;
         }
+
+        /* Compact mini-calendar so Practitioners list stays visible without scrolling */
+        .ant-picker-calendar-mini .ant-picker-panel .ant-picker-body {
+          padding: 4px 0 !important;
+        }
+        .ant-picker-calendar-mini .ant-picker-content th {
+          height: 22px !important;
+          line-height: 22px !important;
+          font-size: 11px !important;
+        }
+        .ant-picker-calendar-mini .ant-picker-cell {
+          padding: 1px 0 !important;
+        }
+        .ant-picker-calendar-mini .ant-picker-cell .ant-picker-cell-inner {
+          min-width: 22px !important;
+          height: 22px !important;
+          line-height: 22px !important;
+          font-size: 11px !important;
+        }
       `}</style>
 
       {/* ── Top Toolbar ── */}
@@ -1339,11 +1358,11 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
       {/* ── Main Workspace split container ── */}
       <div className="flex-grow flex flex-col lg:flex-row gap-4 overflow-hidden h-full">
         {showMiniCalendar && (
-          <div className="w-full lg:w-64 flex-shrink-0 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-4 rounded-2xl shadow-sm flex flex-col lg:h-full overflow-y-auto max-h-[280px] lg:max-h-none">
-            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-3 select-none">
+          <div className="w-full lg:w-64 flex-shrink-0 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-3 rounded-2xl shadow-sm flex flex-col lg:h-full overflow-y-auto max-h-[280px] lg:max-h-none">
+            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-2 select-none">
               Quick Navigation
             </span>
-            <div className="border border-slate-100 dark:border-slate-800 rounded-xl p-2 bg-slate-50/50 dark:bg-slate-950/20">
+            <div className="border border-slate-100 dark:border-slate-800 rounded-xl p-1.5 bg-slate-50/50 dark:bg-slate-950/20">
               <ConfigProvider locale={weekStartsOnMonday ? enGB : enUS}>
                 <Calendar
                   fullscreen={false}
@@ -1379,7 +1398,7 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
                 />
               </ConfigProvider>
             </div>
-            <div className="mt-4 border-t border-slate-50 dark:border-slate-800 pt-4 flex-grow">
+            <div className="mt-3 border-t border-slate-100 dark:border-slate-800 pt-3 flex-grow">
               <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-2 select-none">
                 Practitioners
               </span>
