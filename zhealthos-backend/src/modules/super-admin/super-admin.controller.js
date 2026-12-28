@@ -5,6 +5,12 @@ const { generateDisplayId, createWithDisplayId } = require('../../utils/displayI
 const { normalizeTimeTo24h, addMinutesToTime } = require('../../utils/appointmentTime.util')
 const { provisionClinicWithOnboarding } = require('../../utils/clinicOnboardingService')
 
+const sanitizeAdminUser = (user) => {
+  if (!user || typeof user !== 'object') return user
+  const { passwordHash, ...safeUser } = user
+  return safeUser
+}
+
 // Super Admin: Get all clinics
 const getClinics = async (req, res, next) => {
   try {
@@ -786,7 +792,7 @@ const createAdmin = async (req, res, next) => {
       }).catch(() => null)
     }
 
-    res.json({ success: true, data: newAdmin })
+    res.json({ success: true, data: sanitizeAdminUser(newAdmin) })
   } catch (err) {
     next(err)
   }
@@ -843,7 +849,11 @@ const updateAdmin = async (req, res, next) => {
       }
     }
 
-    res.json({ success: true, data: updatedAdmin })
+    if (password && prisma.refreshToken) {
+      await prisma.refreshToken.deleteMany({ where: { userId: id } }).catch(() => null)
+    }
+
+    res.json({ success: true, data: sanitizeAdminUser(updatedAdmin) })
   } catch (err) {
     next(err)
   }

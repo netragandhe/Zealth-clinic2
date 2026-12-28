@@ -1,6 +1,7 @@
 import React from 'react'
 import ForgotPasswordForm from '../components/ForgotPasswordForm'
 import logoImg from '../../../assets/logo2.png'
+import logoDarkImg from '../../../assets/logo2-dark.png'
 import { useClinicStore } from '../../../store/clinicStore'
 
 export default function ForgotPasswordPage() {
@@ -93,7 +94,7 @@ export default function ForgotPasswordPage() {
           
           {/* Logo Section */}
           <div className="flex flex-col items-center mb-6 select-none text-slate-800 dark:text-white">
-            <img src={logoImg} alt="Zealth OS Logo" style={{ height: '28px', width: 'auto' }} className="object-contain dark:invert" />
+            <img src={darkMode ? logoDarkImg : logoImg} alt="Zealth OS Logo" style={{ height: '28px', width: 'auto' }} className="object-contain" />
           </div>
 
           {/* Forgot Form component wrapper */}

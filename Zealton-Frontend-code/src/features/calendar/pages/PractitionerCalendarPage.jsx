@@ -1531,6 +1531,25 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
                               setCreateModalVisible(true)
                             }
                           }}
+                          {...(activePractitionerObjects.length === 0 ? {
+                            role: 'button',
+                            tabIndex: 0,
+                            'aria-label': `Create appointment on ${day.format('dddd, D MMMM YYYY')} at ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`,
+                            onKeyDown: (e) => {
+                              if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) {
+                                e.preventDefault()
+                                const hh = String(h).padStart(2, '0')
+                                const mm = String(m).padStart(2, '0')
+                                setDefaultSlot({
+                                  date: day.format('YYYY-MM-DD'),
+                                  time: `${hh}:${mm}`,
+                                  patientId: preselectedPatient ? preselectedPatient.id : (patientIdParam || undefined),
+                                  patientName: preselectedPatient ? (preselectedPatient.fullName || preselectedPatient.name) : undefined
+                                })
+                                setCreateModalVisible(true)
+                              }
+                            }
+                          } : {})}
                         >
                           {activePractitionerObjects.map((prac, pracIdx) => {
                             const pracAppts = appts.filter(a => 
@@ -1546,12 +1565,78 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
                             const isDayOff = !isPractitionerAvailable(prac, day, null)
                             const isWorkingSlot = isPractitionerAvailable(prac, day, h, m)
 
+                            const isSlotDisabled = isDayOff || pracTravelBlocks.length > 0 || pracAppts.length > 0
+                            const slotTimeLabel = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+                            const activateEmptySlot = async () => {
+                              if (isDayOff) {
+                                toast.error(`${prac.name || 'Practitioner'} is unavailable on ${day.format('dddd')}s (Per Clinic Availability Settings).`, {
+                                  id: `off_${prac.id}_${day.format('YYYY-MM-DD')}`
+                                })
+                                return
+                              }
+
+                              if (pracTravelBlocks.length > 0) {
+                                toast.error(`${prac.name || 'Practitioner'} is unavailable due to scheduled travel (${pracTravelBlocks[0].timeRange}).`, {
+                                  icon: '🚗'
+                                })
+                                return
+                              }
+
+                              const hh = String(h).padStart(2, '0')
+                              const mm = String(m).padStart(2, '0')
+
+                              const params = new URLSearchParams(location.search);
+                              const rescheduleApptId = params.get('rescheduleApptId');
+
+                              if (rescheduleApptId) {
+                                const appt = store.appointments.find(a => a.id === rescheduleApptId);
+                                if (appt) {
+                                  const updated = {
+                                    ...appt,
+                                    date: day.format('YYYY-MM-DD'),
+                                    time: `${hh}:${mm}`,
+                                    endTime: appt.endTime ? dayjs(`${day.format('YYYY-MM-DD')}T${hh}:${mm}`).add(1, 'hour').format('HH:mm') : undefined,
+                                    practitionerId: prac.id
+                                  };
+                                  try {
+                                    await store.updateAppointment(updated);
+                                    toast.success(`Rescheduled ${appt.patientName} to ${day.format('D MMM')} at ${hh}:${mm}`);
+                                    setActiveIndicationBanner(null);
+                                    navigate(location.pathname, { replace: true });
+                                  } catch (err) {
+                                    console.error('Failed to reschedule appointment:', err);
+                                    toast.error(err?.response?.data?.message || err?.message || 'Failed to reschedule appointment.');
+                                  }
+                                  return;
+                                }
+                              }
+
+                              setDefaultSlot({
+                                date: day.format('YYYY-MM-DD'),
+                                time: `${hh}:${mm}`,
+                                practitionerId: prac.id,
+                                patientId: preselectedPatient ? preselectedPatient.id : (patientIdParam || undefined),
+                                patientName: preselectedPatient ? (preselectedPatient.fullName || preselectedPatient.name) : undefined
+                              })
+                              setCreateModalVisible(true)
+                            }
+
                             return (
                               <div
                                 key={prac.id}
+                                role={isSlotDisabled ? undefined : 'button'}
+                                tabIndex={isSlotDisabled ? -1 : 0}
+                                aria-label={
+                                  isDayOff
+                                    ? `${prac.name || 'Practitioner'} unavailable on ${day.format('dddd, D MMMM YYYY')} at ${slotTimeLabel}`
+                                    : pracAppts.length > 0
+                                      ? undefined
+                                      : `Create appointment for ${prac.name || 'Practitioner'} on ${day.format('dddd, D MMMM YYYY')} at ${slotTimeLabel}`
+                                }
+                                aria-disabled={isDayOff || pracTravelBlocks.length > 0 ? true : undefined}
                                 onDragOver={e => e.preventDefault()}
                                 onDrop={e => handleDrop(e, day, h, m, prac.id)}
-                                className={`h-full min-h-[44px] p-0.5 ${pracIdx > 0 ? 'border-l border-slate-100/60 dark:border-slate-800/60' : ''} flex flex-col gap-1 transition-colors ${
+                                className={`h-full min-h-[44px] p-0.5 ${pracIdx > 0 ? 'border-l border-slate-100/60 dark:border-slate-800/60' : ''} flex flex-col gap-1 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8C4BFF]/60 ${
                                   isDayOff
                                     ? 'bg-slate-100/80 dark:bg-slate-950/80 hover:bg-slate-200/60 dark:hover:bg-slate-900 cursor-not-allowed'
                                     : !isWorkingSlot
@@ -1560,57 +1645,14 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
                                 }`}
                                 onClick={async (e) => {
                                   if (e.target === e.currentTarget) {
-                                    if (isDayOff) {
-                                      toast.error(`${prac.name || 'Practitioner'} is unavailable on ${day.format('dddd')}s (Per Clinic Availability Settings).`, {
-                                        id: `off_${prac.id}_${day.format('YYYY-MM-DD')}`
-                                      })
-                                      return
-                                    }
-
-                                    if (pracTravelBlocks.length > 0) {
-                                      toast.error(`${prac.name || 'Practitioner'} is unavailable due to scheduled travel (${pracTravelBlocks[0].timeRange}).`, {
-                                        icon: '🚗'
-                                      })
-                                      return
-                                    }
-
-                                    const hh = String(h).padStart(2, '0')
-                                    const mm = String(m).padStart(2, '0')
-
-                                    const params = new URLSearchParams(location.search);
-                                    const rescheduleApptId = params.get('rescheduleApptId');
-
-                                    if (rescheduleApptId) {
-                                      const appt = store.appointments.find(a => a.id === rescheduleApptId);
-                                      if (appt) {
-                                        const updated = {
-                                          ...appt,
-                                          date: day.format('YYYY-MM-DD'),
-                                          time: `${hh}:${mm}`,
-                                          endTime: appt.endTime ? dayjs(`${day.format('YYYY-MM-DD')}T${hh}:${mm}`).add(1, 'hour').format('HH:mm') : undefined,
-                                          practitionerId: prac.id
-                                        };
-                                        try {
-                                          await store.updateAppointment(updated);
-                                          toast.success(`Rescheduled ${appt.patientName} to ${day.format('D MMM')} at ${hh}:${mm}`);
-                                          setActiveIndicationBanner(null);
-                                          navigate(location.pathname, { replace: true });
-                                        } catch (err) {
-                                          console.error('Failed to reschedule appointment:', err);
-                                          toast.error(err?.response?.data?.message || err?.message || 'Failed to reschedule appointment.');
-                                        }
-                                        return;
-                                      }
-                                    }
-
-                                    setDefaultSlot({
-                                      date: day.format('YYYY-MM-DD'),
-                                      time: `${hh}:${mm}`,
-                                      practitionerId: prac.id,
-                                      patientId: preselectedPatient ? preselectedPatient.id : (patientIdParam || undefined),
-                                      patientName: preselectedPatient ? (preselectedPatient.fullName || preselectedPatient.name) : undefined
-                                    })
-                                    setCreateModalVisible(true)
+                                    await activateEmptySlot()
+                                  }
+                                }}
+                                onKeyDown={async (e) => {
+                                  if (isSlotDisabled || e.target !== e.currentTarget) return
+                                  if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault()
+                                    await activateEmptySlot()
                                   }
                                 }}
                               >

@@ -1651,9 +1651,12 @@ const createPatient = async (req, res, next) => {
       notes: JSON.stringify(otherFields)
     }
 
-    // Automatically create/link a PATIENT User account using provided password (or random fallback if omitted)
+    // Only create/link a PATIENT User account when an explicit password is supplied
+    // (or link an existing unlinked same-clinic PATIENT user). Otherwise leave userId null
+    // so staff can issue one-time credentials via sendPortalInvite without locking the client out.
     if (cleanData.email) {
       const normalizedEmail = cleanData.email.toLowerCase().trim()
+      const hasCustomPassword = Boolean(password && String(password).trim().length > 0)
       let existingUser = await prisma.user.findUnique({
         where: { email: normalizedEmail },
         include: { patient: { select: { id: true, clinicId: true } } }
@@ -1671,12 +1674,15 @@ const createPatient = async (req, res, next) => {
         }
 
         cleanData.userId = existingUser.id
-      } else {
-        const hasCustomPassword = Boolean(password && String(password).trim().length > 0)
-        const rawPassword = hasCustomPassword
-          ? String(password).trim()
-          : crypto.randomBytes(16).toString('hex')
-        const hashedPassword = await bcrypt.hash(rawPassword, 10)
+      } else if (hasCustomPassword) {
+        const trimmedPassword = String(password).trim()
+        if (trimmedPassword.length < 6) {
+          return res.status(400).json({
+            success: false,
+            message: 'Password must be at least 6 characters long.'
+          })
+        }
+        const hashedPassword = await bcrypt.hash(trimmedPassword, 10)
 
         const createdUser = await prisma.user.create({
           data: {
@@ -1814,19 +1820,24 @@ const updatePatient = async (req, res, next) => {
         if (cleanData.fullName) userUpdate.name = cleanData.fullName
         if (cleanData.email) userUpdate.email = cleanData.email.toLowerCase().trim()
         if (cleanData.phone) userUpdate.phone = cleanData.phone
-        if (password && String(password).trim().length > 0) {
+        const passwordUpdated = Boolean(password && String(password).trim().length > 0)
+        if (passwordUpdated) {
           userUpdate.passwordHash = await bcrypt.hash(String(password).trim(), 10)
           userUpdate.status = 'ACTIVE'
         }
         userUpdate.profileData = {
           ...existingProfileData,
           ...mergedExtra,
-          ...(targetClinicId ? { clinicId: targetClinicId } : {})
+          ...(targetClinicId ? { clinicId: targetClinicId } : {}),
+          ...(passwordUpdated ? { mustChangePassword: false } : {})
         }
         await prisma.user.update({
           where: { id: existing.userId },
           data: userUpdate
         })
+        if (passwordUpdated && prisma.refreshToken) {
+          await prisma.refreshToken.deleteMany({ where: { userId: existing.userId } }).catch(() => null)
+        }
       }
     } else if (password && String(password).trim().length > 0 && (cleanData.email || existing.email)) {
       const normalizedEmail = (cleanData.email || existing.email).toLowerCase().trim()

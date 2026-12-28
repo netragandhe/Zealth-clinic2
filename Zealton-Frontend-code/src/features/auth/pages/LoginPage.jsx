@@ -2,6 +2,7 @@ import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import LoginForm from '../components/LoginForm'
 import logoImg from '../../../assets/logo2.png'
+import logoDarkImg from '../../../assets/logo2-dark.png'
 import { useClinicStore } from '../../../store/clinicStore'
 import { SunOutlined, MoonOutlined, ArrowLeftOutlined } from '@ant-design/icons'
 
@@ -28,11 +29,20 @@ export default function LoginPage() {
         {/* Light/Dark Toggle Switch */}
         <div 
           onClick={toggleDarkMode}
-          className="lg:absolute lg:top-4 lg:right-4 z-50 flex items-center bg-slate-700 dark:bg-slate-800 p-1 rounded-full cursor-pointer select-none w-14 h-7 border border-slate-600 dark:border-slate-700 shrink-0 relative"
+          role="button"
+          tabIndex={0}
+          aria-label={`Switch to ${darkMode ? 'Light' : 'Dark'} Mode`}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              toggleDarkMode()
+            }
+          }}
+          className="lg:absolute lg:top-4 lg:right-4 z-50 flex items-center bg-slate-200 dark:bg-slate-800 p-1 rounded-full cursor-pointer select-none w-14 h-7 border border-slate-300 dark:border-slate-500 shrink-0 relative"
         >
-          {/* White Sliding Knob */}
+          {/* Sliding Knob */}
           <div 
-            className="absolute w-5 h-5 bg-white dark:bg-slate-900 rounded-full shadow-md transition-all duration-200"
+            className="absolute w-5 h-5 bg-white dark:bg-[#8C4BFF] rounded-full shadow-md transition-all duration-200"
             style={{
               left: darkMode ? '31px' : '3px',
             }}
@@ -42,7 +52,7 @@ export default function LoginPage() {
             <SunOutlined 
               style={{ 
                 fontSize: 11, 
-                color: darkMode ? '#94A3B8' : '#1E293B',
+                color: darkMode ? '#94A3B8' : '#D97706',
                 transition: 'color 0.2s'
               }} 
             />
@@ -52,7 +62,7 @@ export default function LoginPage() {
             <MoonOutlined 
               style={{ 
                 fontSize: 11, 
-                color: darkMode ? '#1E293B' : '#94A3B8',
+                color: darkMode ? '#FFFFFF' : '#64748B',
                 transition: 'color 0.2s'
               }} 
             />
@@ -113,7 +123,7 @@ export default function LoginPage() {
           
           {/* Logo Section */}
           <div className="flex flex-col items-center mb-6 select-none text-slate-800 dark:text-white">
-            <img src={logoImg} alt="Zealth OS Logo" style={{ height: '28px', width: 'auto' }} className="object-contain dark:invert" />
+            <img src={darkMode ? logoDarkImg : logoImg} alt="Zealth OS Logo" style={{ height: '28px', width: 'auto' }} className="object-contain" />
           </div>
 
           {/* Tab Selector Buttons */}

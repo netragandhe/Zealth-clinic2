@@ -538,7 +538,17 @@ export default function DashboardLayout({ children }) {
               <div className="space-y-3">
                 <div className="flex flex-wrap justify-between items-center gap-2 pb-2 border-b border-slate-200 dark:border-slate-700/50">
                   <span className="text-xs text-slate-500 font-bold shrink-0">Login URL:</span>
-                  <span className="text-xs font-mono text-[#8C4BFF] cursor-pointer break-all" onClick={() => {navigator.clipboard.writeText('https://zhealthos.com/login'); toast.success('URL copied!')}}>https://zhealthos.com/login</span>
+                  {(() => {
+                    const resolvedLoginUrl = typeof window !== 'undefined' ? `${window.location.origin}/login` : '/login'
+                    return (
+                      <span
+                        className="text-xs font-mono text-[#8C4BFF] cursor-pointer break-all"
+                        onClick={() => { navigator.clipboard.writeText(resolvedLoginUrl); toast.success('URL copied!') }}
+                      >
+                        {resolvedLoginUrl}
+                      </span>
+                    )
+                  })()}
                 </div>
                 <div className="flex flex-wrap justify-between items-center gap-2 pb-2 border-b border-slate-200 dark:border-slate-700/50">
                   <span className="text-xs text-slate-500 font-bold shrink-0">Admin Email ID:</span>

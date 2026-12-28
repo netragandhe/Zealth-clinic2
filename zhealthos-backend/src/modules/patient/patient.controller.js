@@ -267,6 +267,7 @@ const updatePatientProfile = async (req, res, next) => {
 
             userUpdatePayload.profileData = {
               ...currentProfileData,
+              ...(newPasswordHash ? { mustChangePassword: false } : {}),
               ...(targetDob !== undefined && { dob: targetDob }),
               ...(targetGender !== undefined && { gender: targetGender }),
               ...(targetStreet !== undefined && { street: targetStreet }),
@@ -281,6 +282,9 @@ const updatePatientProfile = async (req, res, next) => {
                 where: { id: patient.userId },
                 data: userUpdatePayload
               })
+              if (newPasswordHash && tx.refreshToken) {
+                await tx.refreshToken.deleteMany({ where: { userId: patient.userId } })
+              }
             }
           }
 

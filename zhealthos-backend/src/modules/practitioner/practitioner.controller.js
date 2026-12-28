@@ -1279,19 +1279,35 @@ const updateProfile = async (req, res, next) => {
       user = await prisma.user.findUnique({ where: { email: userEmail } }).catch(() => null)
     }
 
-    if (newPassword && user && user.passwordHash) {
-      if (currentPassword) {
-        const isMatch = await bcrypt.compare(currentPassword, user.passwordHash)
-        if (!isMatch) {
-          return res.status(400).json({ success: false, message: 'Current password does not match' })
-        }
+    if (newPassword && user) {
+      if (!currentPassword || String(currentPassword).trim() === '') {
+        return res.status(400).json({ success: false, message: 'Current password is required to set a new password.' })
+      }
+      if (String(newPassword).length < 6) {
+        return res.status(400).json({ success: false, message: 'New password must be at least 6 characters long.' })
+      }
+      if (!user.passwordHash) {
+        return res.status(400).json({ success: false, message: 'Unable to verify current account credentials.' })
+      }
+      const isMatch = await bcrypt.compare(currentPassword, user.passwordHash)
+      if (!isMatch) {
+        return res.status(400).json({ success: false, message: 'Current password does not match.' })
       }
       const salt = await bcrypt.genSalt(10)
       const newPasswordHash = await bcrypt.hash(newPassword, salt)
+      const currentProfileData = (user.profileData && typeof user.profileData === 'object' && !Array.isArray(user.profileData))
+        ? user.profileData
+        : {}
       await prisma.user.update({
         where: { id: user.id },
-        data: { passwordHash: newPasswordHash }
-      }).catch(() => null)
+        data: {
+          passwordHash: newPasswordHash,
+          profileData: { ...currentProfileData, mustChangePassword: false }
+        }
+      })
+      if (prisma.refreshToken) {
+        await prisma.refreshToken.deleteMany({ where: { userId: user.id } }).catch(() => null)
+      }
     }
 
     if (user && (updateName || email || phone || mobile || avatarUrl !== undefined)) {
@@ -1519,34 +1535,40 @@ const changePassword = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'New password must be at least 6 characters long.' })
     }
 
-    let user = null
-    if (req.user?.role === 'PRACTITIONER') {
-      user = await prisma.user.findUnique({ where: { id: req.user.id } }).catch(() => null)
-    } else {
-      // Dummy role fallback - force finding the practitioner
-      user = await prisma.user.findFirst({ where: { role: 'PRACTITIONER' }, orderBy: { createdAt: 'desc' } }).catch(() => null)
+    if (!req.user?.id) {
+      return res.status(401).json({ success: false, message: 'Authentication required.' })
     }
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } }).catch(() => null)
 
     if (!user) {
       return res.status(404).json({ success: false, message: 'User account not found.' })
     }
 
-    if (user.passwordHash) {
-      const bcrypt = require('bcryptjs')
-      const isMatch = await bcrypt.compare(currentPassword, user.passwordHash)
-      if (!isMatch) {
-        return res.status(400).json({ success: false, message: 'Current password does not match.' })
-      }
+    if (!user.passwordHash) {
+      return res.status(400).json({ success: false, message: 'Unable to verify current account credentials.' })
+    }
+    const bcrypt = require('bcryptjs')
+    const isMatch = await bcrypt.compare(currentPassword, user.passwordHash)
+    if (!isMatch) {
+      return res.status(400).json({ success: false, message: 'Current password does not match.' })
     }
 
-    const bcrypt = require('bcryptjs')
     const salt = await bcrypt.genSalt(10)
     const newPasswordHash = await bcrypt.hash(newPassword, salt)
+    const currentProfileData = (user.profileData && typeof user.profileData === 'object' && !Array.isArray(user.profileData))
+      ? user.profileData
+      : {}
 
     await prisma.user.update({
       where: { id: user.id },
-      data: { passwordHash: newPasswordHash }
+      data: {
+        passwordHash: newPasswordHash,
+        profileData: { ...currentProfileData, mustChangePassword: false }
+      }
     })
+    if (prisma.refreshToken) {
+      await prisma.refreshToken.deleteMany({ where: { userId: user.id } }).catch(() => null)
+    }
 
     // Log password change in auditLog
     await createWithDisplayId({

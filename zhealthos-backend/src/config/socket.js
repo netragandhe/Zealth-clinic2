@@ -1,7 +1,7 @@
 const { Server } = require('socket.io')
 const { verifyAccessToken } = require('../utils/token')
 const prisma = require('./db')
-const { resolveClinicIdFromReq } = require('../utils/tenantContext')
+const { resolveClinicIdFromReq, checkUserClinicSuspended } = require('../utils/tenantContext')
 
 let io = null
 
@@ -142,6 +142,11 @@ function initSocket(httpServer) {
         if (!activeSession || activeSession.expiresAt < new Date()) {
           return next(new Error('Session has been revoked or expired. Please log in again.'))
         }
+      }
+
+      const suspendedErr = await checkUserClinicSuspended(user)
+      if (suspendedErr) {
+        return next(new Error(suspendedErr.message || 'Clinic account is suspended.'))
       }
 
       const clinicId = await resolveClinicIdFromReq({

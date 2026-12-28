@@ -2,6 +2,7 @@ import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import RegisterForm from '../components/RegisterForm'
 import logoImg from '../../../assets/logo2.png'
+import logoDarkImg from '../../../assets/logo2-dark.png'
 import { useClinicStore } from '../../../store/clinicStore'
 
 export default function RegisterPage() {
@@ -95,7 +96,7 @@ export default function RegisterPage() {
           
           {/* Logo Section */}
           <div className="flex flex-col items-center mb-6 select-none text-slate-800 dark:text-white">
-            <img src={logoImg} alt="Zealth OS Logo" style={{ height: '28px', width: 'auto' }} className="object-contain dark:invert" />
+            <img src={darkMode ? logoDarkImg : logoImg} alt="Zealth OS Logo" style={{ height: '28px', width: 'auto' }} className="object-contain" />
           </div>
 
           {/* Tab Selector Buttons */}

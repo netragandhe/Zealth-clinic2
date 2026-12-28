@@ -76,6 +76,7 @@ function renderSectionContent(section, role, store, navigate, modalContextProps)
 
   if (role === 'patient') {
     switch (section) {
+      case 'appointments':
       case 'calendar':
         return <PatientAppointments />
       case 'care-team':

@@ -2,6 +2,21 @@ const { verifyAccessToken } = require('../utils/token')
 const prisma = require('../config/db')
 const { checkUserClinicSuspended } = require('../utils/tenantContext')
 
+const PASSWORD_CHANGE_ALLOWED_PREFIXES = [
+  '/api/auth/me',
+  '/api/auth/logout',
+  '/api/auth/refresh',
+  '/api/practitioner/change-password',
+  '/api/practitioner/profile',
+  '/api/clinic-admin/profile',
+  '/api/patient/profile',
+  '/api/super-admin/profile',
+  '/api/sales/profile',
+  '/api/sales/change-password',
+  '/api/sales-executive/profile',
+  '/api/sales-executive/change-password',
+]
+
 const authenticate = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization
@@ -35,6 +50,17 @@ const authenticate = async (req, res, next) => {
                 code: suspendedErr.code,
                 message: suspendedErr.message,
               })
+            }
+            if (user.profileData && user.profileData.mustChangePassword === true) {
+              const cleanPath = String(req.originalUrl || req.url || '').split('?')[0]
+              const allowed = PASSWORD_CHANGE_ALLOWED_PREFIXES.some((prefix) => cleanPath === prefix || cleanPath.startsWith(`${prefix}/`))
+              if (!allowed) {
+                return res.status(403).json({
+                  success: false,
+                  code: 'PASSWORD_CHANGE_REQUIRED',
+                  message: 'You must change your temporary password before accessing this resource.',
+                })
+              }
             }
             req.user = user
             req.authSessionId = decoded.sid || null
