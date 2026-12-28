@@ -11,6 +11,13 @@ const {
   hasTimeOverlap,
   findOverlappingAppointment,
 } = require('../../utils/appointmentTime.util')
+const {
+  parseCalendarDate,
+  resolveIanaTimezone,
+  resolvePractitionerBranch,
+  computeAvailableSlots,
+  validateSlotForBooking,
+} = require('../../utils/slotAvailability.util')
 
 const parseMoneyValue = (val) => {
   if (typeof val === 'number' && !isNaN(val)) return val
@@ -34,19 +41,24 @@ const findOrCreatePatient = async (reqUser) => {
     patient = await prisma.patient.findFirst({
       where: { email: reqUser.email },
     })
-    if (patient && !patient.userId) {
+    if (patient && !patient.userId && normalizeRole(reqUser.role) === 'PATIENT') {
       await prisma.patient.update({
         where: { id: patient.id },
         data: { userId: reqUser.id }
       }).catch(() => null)
     }
   }
-  if (!patient) {
+  if (!patient && normalizeRole(reqUser.role) === 'PATIENT') {
+    const profileClinicId =
+      reqUser.clinicId ||
+      (reqUser.profileData && typeof reqUser.profileData === 'object' ? reqUser.profileData.clinicId : null) ||
+      null
     patient = await createWithDisplayId({
       modelName: 'patient',
       prefix: 'PAT',
       buildData: (displayId) => ({
         userId: reqUser.id,
+        clinicId: profileClinicId,
         displayId,
         fullName: reqUser.name || 'Patient User',
         email: reqUser.email || '',
@@ -56,6 +68,56 @@ const findOrCreatePatient = async (reqUser) => {
     })
   }
   return patient
+}
+
+const resolvePatientClinicId = async (req, patient = null) => {
+  const role = normalizeRole(req.user?.role)
+  if (role !== 'PATIENT') {
+    return await resolveClinicIdFromReq(req).catch(() => null)
+  }
+
+  let clinicId =
+    patient?.clinicId ||
+    req.user?.clinicId ||
+    (req.user?.profileData && typeof req.user.profileData === 'object' ? req.user.profileData.clinicId : null) ||
+    (await resolveClinicIdFromReq(req).catch(() => null)) ||
+    null
+
+  if (!clinicId && patient?.id && prisma.appointment) {
+    const apptWithClinic = await prisma.appointment.findFirst({
+      where: { patientId: patient.id, clinicId: { not: null } },
+      orderBy: { createdAt: 'desc' },
+      select: { clinicId: true },
+    }).catch(() => null)
+
+    if (apptWithClinic?.clinicId) {
+      clinicId = apptWithClinic.clinicId
+    } else {
+      const apptWithPrac = await prisma.appointment.findFirst({
+        where: { patientId: patient.id, practitionerId: { not: null } },
+        orderBy: { createdAt: 'desc' },
+        select: { practitionerId: true },
+      }).catch(() => null)
+      if (apptWithPrac?.practitionerId) {
+        const prac = await prisma.practitioner.findUnique({
+          where: { id: apptWithPrac.practitionerId },
+          select: { clinicId: true },
+        }).catch(() => null)
+        if (prac?.clinicId) {
+          clinicId = prac.clinicId
+        }
+      }
+    }
+
+    if (clinicId && !patient.clinicId) {
+      await prisma.patient.update({
+        where: { id: patient.id },
+        data: { clinicId },
+      }).catch(() => null)
+    }
+  }
+
+  return clinicId || null
 }
 
 const getPatientProfile = async (req, res, next) => {
@@ -169,13 +231,26 @@ const updatePatientProfile = async (req, res, next) => {
 
             let newPasswordHash = null
             if (newPassword) {
-              if (currentPassword && currentUser && currentUser.passwordHash) {
-                const isMatch = await bcrypt.compare(currentPassword, currentUser.passwordHash)
-                if (!isMatch) {
-                  const err = new Error('Current password is incorrect')
-                  err.statusCode = 400
-                  throw err
-                }
+              if (!currentPassword || String(currentPassword).trim() === '') {
+                const err = new Error('Current password is required to set a new password')
+                err.statusCode = 400
+                throw err
+              }
+              if (String(newPassword).length < 6) {
+                const err = new Error('New password must be at least 6 characters long')
+                err.statusCode = 400
+                throw err
+              }
+              if (!currentUser || !currentUser.passwordHash) {
+                const err = new Error('Unable to verify current account credentials')
+                err.statusCode = 400
+                throw err
+              }
+              const isMatch = await bcrypt.compare(currentPassword, currentUser.passwordHash)
+              if (!isMatch) {
+                const err = new Error('Current password is incorrect')
+                err.statusCode = 400
+                throw err
               }
               const salt = await bcrypt.genSalt(10)
               newPasswordHash = await bcrypt.hash(newPassword, salt)
@@ -253,6 +328,9 @@ const updatePatientProfile = async (req, res, next) => {
 const getPatientAppointments = async (req, res, next) => {
   try {
     const patient = await findOrCreatePatient(req.user)
+    if (!patient) {
+      return res.json({ success: true, data: [] })
+    }
 
     const appointments = await prisma.appointment.findMany({
       where: { patientId: patient.id },
@@ -267,77 +345,123 @@ const getPatientAppointments = async (req, res, next) => {
 const createAppointment = async (req, res, next) => {
   try {
     const patient = await findOrCreatePatient(req.user)
-    const { practitionerId, practitionerName, branchName, serviceId, serviceName, date, startTime, notes } = req.body
-
-    let finalPracName = practitionerName
-    let finalPracId = practitionerId
-    let targetClinicId = patient.clinicId || null
-    let pRecord = null
-
-    if (finalPracId) {
-      pRecord = await prisma.practitioner.findUnique({ where: { id: finalPracId } }).catch(() => null)
-      if (!pRecord) {
-        return res.status(404).json({
-          success: false,
-          message: 'Selected practitioner not found.'
-        })
-      }
-      if (patient.clinicId && pRecord.clinicId !== patient.clinicId) {
-        return res.status(403).json({
-          success: false,
-          message: 'Forbidden: selected practitioner belongs to a different clinic.'
-        })
-      }
-      if (pRecord.name) finalPracName = pRecord.name
-      if (!targetClinicId && pRecord.clinicId) targetClinicId = pRecord.clinicId
-
-      // Validate doctor availability (timezone-safe date parsing)
-      if (pRecord.availability && date) {
-        const [y, m, d] = (date || '').split('-').map(Number)
-        const bookingDateObj = (y && m && d) ? new Date(y, m - 1, d, 12, 0, 0) : new Date(date)
-        const dayName = bookingDateObj.toLocaleDateString('en-US', { weekday: 'long' })
-        const av = pRecord.availability
-        const dayConfig = (typeof av === 'object' && !Array.isArray(av))
-          ? (av[dayName] || av[dayName.toLowerCase()])
-          : (Array.isArray(av) ? av.find(it => it.day?.toLowerCase() === dayName.toLowerCase()) : null)
-
-        if (dayConfig && (dayConfig.available === false || dayConfig.enabled === false || dayConfig.isWorking === false)) {
-          return res.status(400).json({
-            success: false,
-            isUnavailable: true,
-            message: `${pRecord.name || 'This doctor'} is unavailable on ${dayName}s (Day Off). Please choose another date.`
-          })
-        }
-      }
-    }
-
-    const appointmentDate = date || new Date().toISOString().split('T')[0]
-    const rawStartTime = startTime || req.body.time || '10:00'
-    const appointmentTime = normalizeTimeTo24h(rawStartTime)
-    if (!appointmentTime) {
-      return res.status(400).json({
+    if (!patient) {
+      return res.status(403).json({
         success: false,
-        message: `Invalid start time "${rawStartTime}". Expected HH:mm or hh:mm AM/PM.`,
+        message: 'Patient profile is required to book an appointment.',
       })
     }
 
+    const {
+      practitionerId,
+      branchId,
+      branchName,
+      serviceId,
+      serviceName,
+      date,
+      startTime,
+      time,
+      notes,
+    } = req.body
+
+    const targetClinicId = await resolvePatientClinicId(req, patient)
+    if (!targetClinicId) {
+      return res.status(403).json({
+        success: false,
+        message: 'Your patient account is not linked to an active clinic. Please contact your clinic administrator.',
+      })
+    }
+
+    if (!practitionerId || String(practitionerId).trim() === '') {
+      return res.status(400).json({
+        success: false,
+        message: 'Please select a practitioner.',
+      })
+    }
+
+    const cleanPracId = String(practitionerId).trim()
+    const pRecord = await prisma.practitioner.findUnique({ where: { id: cleanPracId } }).catch(() => null)
+    if (!pRecord) {
+      return res.status(404).json({
+        success: false,
+        message: 'Selected practitioner not found.',
+      })
+    }
+
+    if (!pRecord.clinicId || pRecord.clinicId !== targetClinicId) {
+      return res.status(403).json({
+        success: false,
+        message: 'Forbidden: selected practitioner belongs to a different clinic.',
+      })
+    }
+
+    if (String(pRecord.status || '').trim().toLowerCase() !== 'active') {
+      return res.status(400).json({
+        success: false,
+        isUnavailable: true,
+        message: `${pRecord.name || 'Selected practitioner'} is currently inactive and unavailable for booking.`,
+      })
+    }
+
+    if (!date || String(date).trim() === '') {
+      return res.status(400).json({
+        success: false,
+        message: 'Please select an appointment date (YYYY-MM-DD).',
+      })
+    }
+
+    const rawStartTime = startTime !== undefined && startTime !== null && String(startTime).trim() !== ''
+      ? startTime
+      : time
+    if (!rawStartTime || String(rawStartTime).trim() === '') {
+      return res.status(400).json({
+        success: false,
+        message: 'Please select an available appointment time slot.',
+      })
+    }
+
+    // Resolve and validate clinic branch context
+    const clinicBranches = await prisma.branch.findMany({
+      where: { clinicId: targetClinicId, status: 'Active' },
+      orderBy: { createdAt: 'asc' },
+    }).catch(() => [])
+
+    let resolvedBranch = null
+    if (branchId && String(branchId).trim() !== '') {
+      const requestedBranch = clinicBranches.find((b) => b.id === String(branchId).trim())
+      if (!requestedBranch) {
+        return res.status(403).json({
+          success: false,
+          message: 'Forbidden: selected branch does not belong to your clinic or is inactive.',
+        })
+      }
+      resolvedBranch = requestedBranch
+    } else {
+      resolvedBranch = resolvePractitionerBranch(pRecord, clinicBranches, null, branchName)
+    }
+
+    // Resolve clinical service strictly within patient's clinic
     let selectedService = null
     if (prisma.serviceItem && (serviceId || serviceName)) {
-      const clinicScope = targetClinicId ? { clinicId: targetClinicId } : {}
       if (serviceId) {
         selectedService = await prisma.serviceItem.findFirst({
-          where: { id: serviceId, archived: false, ...clinicScope },
+          where: { id: String(serviceId).trim(), clinicId: targetClinicId, archived: false },
         }).catch(() => null)
-      }
-      if (!selectedService && serviceName) {
+        if (!selectedService) {
+          return res.status(404).json({
+            success: false,
+            message: 'Selected clinical service not found in your clinic.',
+          })
+        }
+      } else if (serviceName) {
         selectedService = await prisma.serviceItem.findFirst({
-          where: { name: serviceName, archived: false, ...clinicScope },
+          where: { name: String(serviceName).trim(), clinicId: targetClinicId, archived: false },
         }).catch(() => null)
       }
     }
 
     const pracFallbackFee =
-      typeof pRecord?.consultationFee === 'number' && !Number.isNaN(pRecord.consultationFee)
+      typeof pRecord.consultationFee === 'number' && !Number.isNaN(pRecord.consultationFee)
         ? pRecord.consultationFee
         : 0
     const resolvedFee =
@@ -350,72 +474,115 @@ const createAppointment = async (req, res, next) => {
         : 30
     const resolvedServiceName = selectedService?.name || serviceName || 'General Consultation'
 
-    const appointmentEndTime = addMinutesToTime(appointmentTime, resolvedDuration)
-    if (!appointmentEndTime || timeToMinutes(appointmentEndTime) <= timeToMinutes(appointmentTime)) {
-      return res.status(400).json({
-        success: false,
-        message: 'End time must be after start time.',
-      })
-    }
-
-    // Safeguard: Prevent accidental duplicate/overlapping booking for the same patient
-    const patientDayBookings = await prisma.appointment.findMany({
-      where: {
-        patientId: patient.id,
-        date: appointmentDate,
-      },
-      select: { id: true, startTime: true, endTime: true, status: true },
+    // Authoritative server-side availability validation (past dates/times, working day, working hours, branch hours)
+    const slotValidation = validateSlotForBooking({
+      practitioner: pRecord,
+      date,
+      startTime: rawStartTime,
+      durationMinutes: resolvedDuration,
+      branch: resolvedBranch,
     })
-    const existingPatientBooking = patientDayBookings.find(
-      (a) => String(a.status || '').trim().toLowerCase() !== 'cancelled' && hasTimeOverlap(appointmentTime, appointmentEndTime, a.startTime, a.endTime)
-    )
-    if (existingPatientBooking) {
-      return res.status(409).json({
+
+    if (!slotValidation.valid) {
+      return res.status(slotValidation.statusCode || 400).json({
         success: false,
-        message: `You already have an appointment booked on ${appointmentDate} at ${existingPatientBooking.startTime}.`
+        isUnavailable: Boolean(slotValidation.isUnavailable),
+        message: slotValidation.message,
       })
     }
 
-    // Safeguard: Prevent doctor double-booking if practitioner has an overlapping appointment
-    if (finalPracId || finalPracName) {
-      const practitionerBusy = await findOverlappingAppointment({
-        prismaClient: prisma,
-        clinicId: targetClinicId,
-        practitionerId: finalPracId,
-        practitionerName: finalPracName,
-        date: appointmentDate,
-        startTime: appointmentTime,
-        endTime: appointmentEndTime,
-      })
-      if (practitionerBusy) {
+    const clinicRecord = !resolvedBranch
+      ? await prisma.clinic.findUnique({ where: { id: targetClinicId }, select: { name: true } }).catch(() => null)
+      : null
+    const resolvedBranchName = resolvedBranch?.name || clinicRecord?.name || 'Main Clinic'
+
+    // Atomic transaction with InnoDB row lock on Practitioner to eliminate concurrent double-booking race conditions
+    let newAppointment
+    try {
+      newAppointment = await prisma.$transaction(
+        async (tx) => {
+          // Lock practitioner row until transaction commits/rolls back
+          await tx.$queryRawUnsafe('SELECT id FROM practitioners WHERE id = ? FOR UPDATE', pRecord.id)
+
+          // Re-check patient self-overlap on the same date
+          const patientDayBookings = await tx.appointment.findMany({
+            where: {
+              patientId: patient.id,
+              date: slotValidation.date,
+            },
+            select: { id: true, startTime: true, endTime: true, status: true },
+          })
+          const existingPatientBooking = patientDayBookings.find(
+            (a) =>
+              String(a.status || '').trim().toLowerCase() !== 'cancelled' &&
+              hasTimeOverlap(slotValidation.startTime, slotValidation.endTime, a.startTime, a.endTime)
+          )
+          if (existingPatientBooking) {
+            const err = new Error(
+              `You already have an appointment booked on ${slotValidation.date} at ${existingPatientBooking.startTime}.`
+            )
+            err.statusCode = 409
+            err.isConflict = true
+            throw err
+          }
+
+          // Re-check practitioner overlap inside the locked transaction
+          const practitionerBusy = await findOverlappingAppointment({
+            prismaClient: tx,
+            clinicId: targetClinicId,
+            practitionerId: pRecord.id,
+            practitionerName: pRecord.name,
+            date: slotValidation.date,
+            startTime: slotValidation.startTime,
+            endTime: slotValidation.endTime,
+          })
+          if (practitionerBusy) {
+            const err = new Error(
+              `${pRecord.name || 'The practitioner'} is already booked (${practitionerBusy.startTime}${practitionerBusy.endTime ? ` - ${practitionerBusy.endTime}` : ''}) on ${slotValidation.date}. Please choose another available time slot.`
+            )
+            err.statusCode = 409
+            err.isUnavailable = true
+            err.isConflict = true
+            throw err
+          }
+
+          return await createWithDisplayId({
+            modelName: 'appointment',
+            prefix: 'APT',
+            client: tx,
+            buildData: (displayId) => ({
+              displayId,
+              clinicId: targetClinicId,
+              patientId: patient.id,
+              patientName: patient.fullName || req.user.name || 'Not recorded',
+              practitionerId: pRecord.id,
+              practitionerName: pRecord.name,
+              branchId: resolvedBranch?.id || null,
+              branchName: resolvedBranchName,
+              location: resolvedBranchName,
+              serviceName: resolvedServiceName,
+              date: slotValidation.date,
+              startTime: slotValidation.startTime,
+              endTime: slotValidation.endTime,
+              status: 'Upcoming',
+              notes: notes ? String(notes).trim() : '',
+              fee: resolvedFee,
+            }),
+          })
+        },
+        { isolationLevel: 'ReadCommitted' }
+      )
+    } catch (txErr) {
+      if (txErr?.statusCode === 409) {
         return res.status(409).json({
           success: false,
-          isUnavailable: true,
-          message: `${finalPracName || 'The practitioner'} is already booked (${practitionerBusy.startTime}${practitionerBusy.endTime ? ` - ${practitionerBusy.endTime}` : ''}) on ${appointmentDate}. Please choose another time slot.`
+          isUnavailable: Boolean(txErr.isUnavailable),
+          isConflict: true,
+          message: txErr.message,
         })
       }
+      throw txErr
     }
-
-    const newAppointment = await createWithDisplayId({
-      modelName: 'appointment',
-      prefix: 'APT',
-      buildData: (displayId) => ({
-        displayId,
-        clinicId: targetClinicId,
-        patientId: patient.id,
-        patientName: patient.fullName || req.user.name || 'Not recorded',
-        practitionerId: finalPracId || null,
-        practitionerName: finalPracName || 'Dr. Practitioner',
-        branchName: branchName || 'Melbourne Allied Health',
-        serviceName: resolvedServiceName,
-        date: appointmentDate,
-        startTime: appointmentTime,
-        endTime: appointmentEndTime,
-        status: 'Upcoming',
-        notes: notes || '',
-        fee: resolvedFee,
-      }),
-    })
 
     await createClinicNotification({
       clinicId: targetClinicId,
@@ -434,109 +601,190 @@ const createAppointment = async (req, res, next) => {
 const rescheduleAppointment = async (req, res, next) => {
   try {
     const { id } = req.params
-    const { date, startTime, endTime, notes } = req.body
+    const { date, startTime, time, endTime, notes } = req.body
     const patient = await findOrCreatePatient(req.user)
+    if (!patient) {
+      return res.status(403).json({ success: false, message: 'Patient profile is required.' })
+    }
 
     const existing = await prisma.appointment.findUnique({ where: { id } })
     if (!existing) {
       return res.status(404).json({ success: false, message: 'Appointment not found' })
     }
-    if (existing.patientId && existing.patientId !== patient.id) {
-      return res.status(403).json({ success: false, message: 'Forbidden: cannot reschedule another patient\'s appointment' })
+    if (!existing.patientId || existing.patientId !== patient.id) {
+      return res.status(403).json({
+        success: false,
+        message: "Forbidden: cannot reschedule another patient's appointment",
+      })
     }
 
-    let normalizedStartTime
-    if (startTime !== undefined && startTime !== null && String(startTime).trim() !== '') {
-      normalizedStartTime = normalizeTimeTo24h(startTime)
-      if (!normalizedStartTime) {
-        return res.status(400).json({
-          success: false,
-          message: `Invalid start time "${startTime}". Expected HH:mm or hh:mm AM/PM.`,
-        })
-      }
+    const existingStatus = String(existing.status || '').trim().toLowerCase()
+    if (existingStatus === 'cancelled' || existingStatus === 'completed') {
+      return res.status(400).json({
+        success: false,
+        message: `Cannot reschedule an appointment that is already ${existing.status}.`,
+      })
     }
 
-    let normalizedEndTime
-    if (endTime !== undefined && endTime !== null && String(endTime).trim() !== '') {
-      normalizedEndTime = normalizeTimeTo24h(endTime)
-      if (!normalizedEndTime) {
-        return res.status(400).json({
-          success: false,
-          message: `Invalid end time "${endTime}". Expected HH:mm or hh:mm AM/PM.`,
-        })
-      }
-    }
-
+    const rawStartTime = startTime !== undefined && startTime !== null && String(startTime).trim() !== ''
+      ? startTime
+      : time
     const targetDate = date || existing.date
-    const targetStart = normalizedStartTime || normalizeTimeTo24h(existing.startTime) || existing.startTime
+    const targetStartInput = rawStartTime || existing.startTime
+
     const existingStartMins = timeToMinutes(existing.startTime)
     const existingEndMins = timeToMinutes(existing.endTime)
     const preservedDuration =
       existingStartMins !== null && existingEndMins !== null && existingEndMins > existingStartMins
         ? existingEndMins - existingStartMins
         : 30
-    const targetEnd = normalizedEndTime || addMinutesToTime(targetStart, preservedDuration)
 
-    if (timeToMinutes(targetStart) !== null && timeToMinutes(targetEnd) !== null && timeToMinutes(targetEnd) <= timeToMinutes(targetStart)) {
-      return res.status(400).json({
-        success: false,
-        message: 'End time must be after start time.',
-      })
+    const targetClinicId = existing.clinicId || (await resolvePatientClinicId(req, patient))
+    let pRecord = null
+    if (existing.practitionerId) {
+      pRecord = await prisma.practitioner.findUnique({ where: { id: existing.practitionerId } }).catch(() => null)
     }
 
-    if (existing.practitionerId && date) {
-      const pRecord = await prisma.practitioner.findUnique({ where: { id: existing.practitionerId } }).catch(() => null)
-      if (pRecord && pRecord.availability) {
-        const bookingDateObj = new Date(date)
-        const dayName = bookingDateObj.toLocaleDateString('en-US', { weekday: 'long' })
-        const av = pRecord.availability
-        const dayConfig = (typeof av === 'object' && !Array.isArray(av))
-          ? (av[dayName] || av[dayName.toLowerCase()])
-          : (Array.isArray(av) ? av.find(it => it.day?.toLowerCase() === dayName.toLowerCase()) : null)
+    const clinicBranches = targetClinicId
+      ? await prisma.branch.findMany({
+          where: { clinicId: targetClinicId, status: 'Active' },
+          orderBy: { createdAt: 'asc' },
+        }).catch(() => [])
+      : []
 
-        if (dayConfig && (dayConfig.available === false || dayConfig.enabled === false || dayConfig.isWorking === false)) {
-          return res.status(400).json({
-            success: false,
-            isUnavailable: true,
-            message: `${pRecord.name || 'This doctor'} is unavailable on ${dayName}s (Day Off). Please choose another date.`
-          })
-        }
-      }
-    }
+    const resolvedBranch = resolvePractitionerBranch(
+      pRecord,
+      clinicBranches,
+      existing.branchId,
+      existing.branchName
+    )
 
-    if (existing.practitionerId || existing.practitionerName) {
-      const conflict = await findOverlappingAppointment({
-        prismaClient: prisma,
-        clinicId: existing.clinicId || patient.clinicId,
-        practitionerId: existing.practitionerId,
-        practitionerName: existing.practitionerName,
+    let validatedDate = targetDate
+    let validatedStart = normalizeTimeTo24h(targetStartInput)
+    let validatedEnd =
+      endTime !== undefined && endTime !== null && String(endTime).trim() !== ''
+        ? normalizeTimeTo24h(endTime)
+        : validatedStart
+          ? addMinutesToTime(validatedStart, preservedDuration)
+          : null
+
+    if (pRecord) {
+      const slotValidation = validateSlotForBooking({
+        practitioner: pRecord,
         date: targetDate,
-        startTime: targetStart,
-        endTime: targetEnd,
-        excludeId: id,
+        startTime: targetStartInput,
+        durationMinutes: preservedDuration,
+        explicitEndTime: endTime,
+        branch: resolvedBranch,
       })
-      if (conflict) {
+      if (!slotValidation.valid) {
+        return res.status(slotValidation.statusCode || 400).json({
+          success: false,
+          isUnavailable: Boolean(slotValidation.isUnavailable),
+          message: slotValidation.message,
+        })
+      }
+      validatedDate = slotValidation.date
+      validatedStart = slotValidation.startTime
+      validatedEnd = slotValidation.endTime
+    } else {
+      const parsedDate = parseCalendarDate(targetDate)
+      if (!parsedDate) {
+        return res.status(400).json({
+          success: false,
+          message: `Invalid appointment date "${targetDate}". Expected YYYY-MM-DD.`,
+        })
+      }
+      if (!validatedStart || !validatedEnd || timeToMinutes(validatedEnd) <= timeToMinutes(validatedStart)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid start or end time.',
+        })
+      }
+      validatedDate = parsedDate.date
+    }
+
+    let updated
+    try {
+      updated = await prisma.$transaction(
+        async (tx) => {
+          if (existing.practitionerId) {
+            await tx.$queryRawUnsafe('SELECT id FROM practitioners WHERE id = ? FOR UPDATE', existing.practitionerId)
+          }
+
+          // Prevent patient self-overlap on rescheduled date/time
+          const patientDayBookings = await tx.appointment.findMany({
+            where: {
+              patientId: patient.id,
+              date: validatedDate,
+              id: { not: id },
+            },
+            select: { id: true, startTime: true, endTime: true, status: true },
+          })
+          const selfConflict = patientDayBookings.find(
+            (a) =>
+              String(a.status || '').trim().toLowerCase() !== 'cancelled' &&
+              hasTimeOverlap(validatedStart, validatedEnd, a.startTime, a.endTime)
+          )
+          if (selfConflict) {
+            const err = new Error(
+              `You already have another appointment on ${validatedDate} at ${selfConflict.startTime}.`
+            )
+            err.statusCode = 409
+            err.isConflict = true
+            throw err
+          }
+
+          // Prevent practitioner double-booking
+          if (existing.practitionerId || existing.practitionerName) {
+            const conflict = await findOverlappingAppointment({
+              prismaClient: tx,
+              clinicId: targetClinicId,
+              practitionerId: existing.practitionerId,
+              practitionerName: existing.practitionerName,
+              date: validatedDate,
+              startTime: validatedStart,
+              endTime: validatedEnd,
+              excludeId: id,
+            })
+            if (conflict) {
+              const err = new Error(
+                `${existing.practitionerName || 'The practitioner'} already has an overlapping appointment (${conflict.startTime}${conflict.endTime ? ` - ${conflict.endTime}` : ''}) on ${validatedDate}.`
+              )
+              err.statusCode = 409
+              err.isConflict = true
+              err.isUnavailable = true
+              throw err
+            }
+          }
+
+          return await tx.appointment.update({
+            where: { id },
+            data: {
+              date: validatedDate,
+              startTime: validatedStart,
+              endTime: validatedEnd,
+              ...(notes && { notes: existing.notes ? `${existing.notes} | Reschedule note: ${notes}` : notes }),
+              status: 'Upcoming',
+            },
+          })
+        },
+        { isolationLevel: 'ReadCommitted' }
+      )
+    } catch (txErr) {
+      if (txErr?.statusCode === 409) {
         return res.status(409).json({
           success: false,
           isConflict: true,
-          message: `${existing.practitionerName || 'The practitioner'} already has an overlapping appointment (${conflict.startTime}${conflict.endTime ? ` - ${conflict.endTime}` : ''}) on ${targetDate}.`,
+          isUnavailable: Boolean(txErr.isUnavailable),
+          message: txErr.message,
         })
       }
+      throw txErr
     }
 
-    const updated = await prisma.appointment.update({
-      where: { id },
-      data: {
-        ...(date && { date }),
-        ...(normalizedStartTime && { startTime: normalizedStartTime }),
-        ...(targetEnd && { endTime: targetEnd }),
-        ...(notes && { notes: existing.notes ? `${existing.notes} | Reschedule note: ${notes}` : notes }),
-        status: 'Upcoming',
-      },
-    })
-
     await createClinicNotification({
-      clinicId: updated.clinicId || patient.clinicId,
+      clinicId: updated.clinicId || targetClinicId,
       target: 'PRACTITIONER',
       title: 'Appointment Rescheduled',
       message: `${patient.fullName} rescheduled appointment to ${updated.date} at ${updated.startTime}.`,
@@ -553,13 +801,19 @@ const cancelAppointment = async (req, res, next) => {
   try {
     const { id } = req.params
     const patient = await findOrCreatePatient(req.user)
+    if (!patient) {
+      return res.status(403).json({ success: false, message: 'Patient profile is required.' })
+    }
 
     const existing = await prisma.appointment.findUnique({ where: { id } })
     if (!existing) {
       return res.status(404).json({ success: false, message: 'Appointment not found' })
     }
-    if (existing.patientId && existing.patientId !== patient.id) {
-      return res.status(403).json({ success: false, message: 'Forbidden: cannot cancel another patient\'s appointment' })
+    if (!existing.patientId || existing.patientId !== patient.id) {
+      return res.status(403).json({
+        success: false,
+        message: "Forbidden: cannot cancel another patient's appointment",
+      })
     }
 
     const updated = await prisma.appointment.update({
@@ -581,21 +835,305 @@ const cancelAppointment = async (req, res, next) => {
   }
 }
 
-const getPractitioners = async (req, res, next) => {
+const getBranches = async (req, res, next) => {
   try {
-    const practitioners = await prisma.practitioner.findMany({
-      where: { status: 'Active' },
+    const role = normalizeRole(req.user?.role)
+    const patient = role === 'PATIENT' ? await findOrCreatePatient(req.user) : null
+    const clinicId = await resolvePatientClinicId(req, patient)
+
+    if (!clinicId && role !== 'SUPER_ADMIN') {
+      return res.json({ success: true, data: [] })
+    }
+
+    const branches = await prisma.branch.findMany({
+      where: {
+        status: 'Active',
+        ...(clinicId ? { clinicId } : {}),
+      },
       select: {
         id: true,
+        clinicId: true,
+        name: true,
+        address: true,
+        phone: true,
+        timezone: true,
+        businessHours: true,
+        status: true,
+      },
+      orderBy: { createdAt: 'asc' },
+    })
+
+    const enriched = branches.map((b) => {
+      const tz = resolveIanaTimezone(b.timezone)
+      return {
+        ...b,
+        ianaTimezone: tz.ianaTimezone,
+        timezoneLabel: tz.label,
+      }
+    })
+
+    res.json({ success: true, data: enriched })
+  } catch (err) {
+    next(err)
+  }
+}
+
+const getPractitioners = async (req, res, next) => {
+  try {
+    const role = normalizeRole(req.user?.role)
+    const patient = role === 'PATIENT' ? await findOrCreatePatient(req.user) : null
+    const clinicId = await resolvePatientClinicId(req, patient)
+
+    // Strict multi-tenant isolation: never expose practitioners across unrelated clinics
+    if (!clinicId && role !== 'SUPER_ADMIN') {
+      return res.json({ success: true, data: [] })
+    }
+
+    const [practitioners, clinicBranches, clinicRecord] = await Promise.all([
+      prisma.practitioner.findMany({
+        where: {
+          status: 'Active',
+          ...(clinicId ? { clinicId } : {}),
+        },
+        select: {
+          id: true,
+          clinicId: true,
+          name: true,
+          specialty: true,
+          email: true,
+          color: true,
+          consultationFee: true,
+          availability: true,
+          assignedBranches: true,
+        },
+        orderBy: { name: 'asc' },
+      }),
+      clinicId
+        ? prisma.branch.findMany({
+            where: { clinicId, status: 'Active' },
+            select: { id: true, name: true, timezone: true, businessHours: true, status: true },
+            orderBy: { createdAt: 'asc' },
+          }).catch(() => [])
+        : Promise.resolve([]),
+      clinicId
+        ? prisma.clinic.findUnique({ where: { id: clinicId }, select: { id: true, name: true } }).catch(() => null)
+        : Promise.resolve(null),
+    ])
+
+    const enriched = practitioners.map((p) => {
+      const primaryBranch = resolvePractitionerBranch(p, clinicBranches)
+      const tz = resolveIanaTimezone(primaryBranch?.timezone)
+      return {
+        ...p,
+        clinic: clinicRecord?.name || primaryBranch?.name || null,
+        branchId: primaryBranch?.id || null,
+        branchName: primaryBranch?.name || clinicRecord?.name || null,
+        timezone: tz.ianaTimezone,
+        timezoneLabel: tz.label,
+      }
+    })
+
+    res.json({ success: true, data: enriched })
+  } catch (err) {
+    next(err)
+  }
+}
+
+const getPractitionerAvailability = async (req, res, next) => {
+  try {
+    const practitionerId = String(req.params.practitionerId || req.query.practitionerId || '').trim()
+    const date = String(req.query.date || '').trim()
+    const serviceId = req.query.serviceId ? String(req.query.serviceId).trim() : null
+    const serviceName = req.query.serviceName ? String(req.query.serviceName).trim() : null
+    const branchId = req.query.branchId ? String(req.query.branchId).trim() : null
+    const excludeAppointmentId = req.query.excludeAppointmentId
+      ? String(req.query.excludeAppointmentId).trim()
+      : null
+
+    if (!practitionerId) {
+      return res.status(400).json({
+        success: false,
+        message: 'practitionerId is required.',
+      })
+    }
+
+    const parsedDate = parseCalendarDate(date)
+    if (!parsedDate) {
+      return res.status(400).json({
+        success: false,
+        message: 'Valid date query parameter (YYYY-MM-DD) is required.',
+      })
+    }
+
+    const role = normalizeRole(req.user?.role)
+    const patient = role === 'PATIENT' ? await findOrCreatePatient(req.user) : null
+    const callerClinicId = await resolvePatientClinicId(req, patient)
+
+    if (!callerClinicId && role !== 'SUPER_ADMIN') {
+      return res.status(403).json({
+        success: false,
+        message: 'Forbidden: your account is not linked to an active clinic.',
+      })
+    }
+
+    const practitioner = await prisma.practitioner.findUnique({
+      where: { id: practitionerId },
+      select: {
+        id: true,
+        clinicId: true,
         name: true,
         specialty: true,
-        email: true,
-        color: true,
+        status: true,
+        consultationFee: true,
         availability: true,
-        assignedBranches: true
+        assignedBranches: true,
       },
     })
-    res.json({ success: true, data: practitioners })
+
+    if (!practitioner) {
+      return res.status(404).json({
+        success: false,
+        message: 'Selected practitioner not found.',
+      })
+    }
+
+    // Strict clinic isolation: patients/staff cannot inspect availability of another clinic's practitioner
+    if (callerClinicId && practitioner.clinicId !== callerClinicId) {
+      return res.status(403).json({
+        success: false,
+        message: 'Forbidden: cannot access availability for a practitioner outside your clinic.',
+      })
+    }
+
+    const effectiveClinicId = callerClinicId || practitioner.clinicId || null
+
+    if (String(practitioner.status || '').trim().toLowerCase() !== 'active') {
+      const tz = resolveIanaTimezone(null)
+      return res.json({
+        success: true,
+        data: {
+          practitionerId: practitioner.id,
+          practitionerName: practitioner.name,
+          date: parsedDate.date,
+          dayOfWeek: parsedDate.weekday,
+          timezone: tz.ianaTimezone,
+          timezoneLabel: tz.label,
+          durationMinutes: 30,
+          serviceId: null,
+          serviceName: null,
+          branchId: null,
+          branchName: null,
+          isPastDate: false,
+          isWorkingDay: false,
+          workingHours: null,
+          unavailableReason: `${practitioner.name} is currently inactive and unavailable for booking.`,
+          slots: [],
+          availableSlots: [],
+          summary: { total: 0, available: 0, booked: 0, unavailable: 0 },
+        },
+      })
+    }
+
+    // Fetch clinic branches, optional service, practitioner's appointments on that date, and patient's own appointments
+    const [clinicBranches, selectedService, practitionerAppts, patientAppts] = await Promise.all([
+      effectiveClinicId
+        ? prisma.branch.findMany({
+            where: { clinicId: effectiveClinicId, status: 'Active' },
+            select: { id: true, name: true, timezone: true, businessHours: true, status: true },
+            orderBy: { createdAt: 'asc' },
+          }).catch(() => [])
+        : Promise.resolve([]),
+      serviceId
+        ? prisma.serviceItem.findFirst({
+            where: {
+              id: serviceId,
+              archived: false,
+              ...(effectiveClinicId ? { clinicId: effectiveClinicId } : {}),
+            },
+            select: { id: true, name: true, duration: true, price: true },
+          }).catch(() => null)
+        : serviceName
+          ? prisma.serviceItem.findFirst({
+              where: {
+                name: serviceName,
+                archived: false,
+                ...(effectiveClinicId ? { clinicId: effectiveClinicId } : {}),
+              },
+              select: { id: true, name: true, duration: true, price: true },
+            }).catch(() => null)
+          : Promise.resolve(null),
+      prisma.appointment.findMany({
+        where: {
+          date: parsedDate.date,
+          ...(effectiveClinicId ? { clinicId: effectiveClinicId } : {}),
+          OR: [
+            { practitionerId: practitioner.id },
+            ...(practitioner.name ? [{ practitionerName: practitioner.name }] : []),
+          ],
+        },
+        select: {
+          id: true,
+          startTime: true,
+          endTime: true,
+          status: true,
+        },
+      }),
+      patient?.id
+        ? prisma.appointment.findMany({
+            where: {
+              patientId: patient.id,
+              date: parsedDate.date,
+            },
+            select: {
+              id: true,
+              startTime: true,
+              endTime: true,
+              status: true,
+            },
+          })
+        : Promise.resolve([]),
+    ])
+
+    if (serviceId && !selectedService) {
+      return res.status(404).json({
+        success: false,
+        message: 'Selected clinical service not found in your clinic.',
+      })
+    }
+
+    let resolvedBranch = null
+    if (branchId) {
+      resolvedBranch = clinicBranches.find((b) => b.id === branchId) || null
+      if (!resolvedBranch) {
+        return res.status(403).json({
+          success: false,
+          message: 'Forbidden: selected branch does not belong to your clinic or is inactive.',
+        })
+      }
+    } else {
+      resolvedBranch = resolvePractitionerBranch(practitioner, clinicBranches)
+    }
+
+    const durationMinutes =
+      selectedService && typeof selectedService.duration === 'number' && selectedService.duration > 0
+        ? selectedService.duration
+        : 30
+
+    const availabilityData = computeAvailableSlots({
+      practitioner,
+      date: parsedDate.date,
+      durationMinutes,
+      service: selectedService,
+      branch: resolvedBranch,
+      existingAppointments: practitionerAppts,
+      patientAppointments: patientAppts,
+      excludeAppointmentId,
+    })
+
+    return res.json({
+      success: true,
+      data: availabilityData,
+    })
   } catch (err) {
     next(err)
   }
@@ -3396,10 +3934,18 @@ const askAiRecoveryAssistant = async (req, res, next) => {
 
 const getServices = async (req, res, next) => {
   try {
-    const patient = await findOrCreatePatient(req.user)
+    const role = normalizeRole(req.user?.role)
+    const patient = role === 'PATIENT' ? await findOrCreatePatient(req.user) : null
+    const clinicId = await resolvePatientClinicId(req, patient)
+
+    // Strict multi-tenant isolation: unbound accounts never see another clinic's service catalog
+    if (!clinicId && role !== 'SUPER_ADMIN') {
+      return res.json({ success: true, data: [] })
+    }
+
     const where = {
       archived: false,
-      ...(patient.clinicId ? { clinicId: patient.clinicId } : {}),
+      ...(clinicId ? { clinicId } : {}),
     }
     const services = await prisma.serviceItem.findMany({
       where,
@@ -3418,7 +3964,9 @@ module.exports = {
   createAppointment,
   rescheduleAppointment,
   cancelAppointment,
+  getBranches,
   getPractitioners,
+  getPractitionerAvailability,
   getServices,
   getCareTeam,
   getCareTeamMessages,
