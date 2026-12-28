@@ -476,11 +476,11 @@ body {
 /* ── Global Typography & Contrast Enhancements (Healthcare SaaS Specs) ── */
 
 /* Page Titles */
-h1, h2, .page-title, .text-2xl, .text-3xl {
+h1:not([class*="text-white"]), h2:not([class*="text-white"]), .page-title:not([class*="text-white"]), .text-2xl:not([class*="text-white"]), .text-3xl:not([class*="text-white"]) {
   font-weight: 700 !important;
   color: #1E293B !important;
 }
-.dark h1, .dark h2, .dark .page-title, .dark .text-2xl, .dark .text-3xl {
+.dark h1:not([class*="text-white"]), .dark h2:not([class*="text-white"]), .dark .page-title:not([class*="text-white"]), .dark .text-2xl:not([class*="text-white"]), .dark .text-3xl:not([class*="text-white"]) {
   color: #FFFFFF !important;
 }
 
@@ -568,7 +568,7 @@ a[href^="mailto:"],
 .text-slate-400,
 .subtitle,
 .description,
-p.text-xs,
+p.text-xs:not([class*="text-white"]),
 .ant-form-item-extra,
 .ant-card-head .text-xs.font-bold {
   color: #64748B !important;
@@ -576,7 +576,7 @@ p.text-xs,
 .dark .text-slate-400,
 .dark .subtitle,
 .dark .description,
-.dark p.text-xs,
+.dark p.text-xs:not([class*="text-white"]),
 .dark .ant-form-item-extra,
 .dark .ant-card-head .text-xs.font-bold {
   color: #94A3B8 !important;
@@ -884,6 +884,23 @@ html:not(.dark) .text-slate-700 {
 .dark .ant-pagination-jump-prev .ant-pagination-item-container .ant-pagination-item-ellipsis,
 .dark .ant-pagination-jump-next .ant-pagination-item-container .ant-pagination-item-ellipsis {
   color: #475569 !important;
+}
+
+/* Ensure white text on purple headers stays white in both Light & Dark modes */
+.bg-\[\#8C4BFF\] h1.text-white,
+.bg-\[\#8C4BFF\] h2.text-white,
+.bg-\[\#8C4BFF\] h3.text-white,
+.bg-\[\#8C4BFF\] .text-white {
+  color: #FFFFFF !important;
+}
+.bg-\[\#8C4BFF\] .text-white\/85 {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+.bg-\[\#8C4BFF\] .text-white\/80 {
+  color: rgba(255, 255, 255, 0.80) !important;
+}
+.bg-\[\#8C4BFF\] .text-white\/90 {
+  color: rgba(255, 255, 255, 0.90) !important;
 }
 
 /* Light Mode Global Enhancements for Better Visibility */

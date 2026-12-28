@@ -60,6 +60,7 @@ export default function PractitionerDashboard({ store, navigate }) {
 
   useEffect(() => {
     const handler = (e) => {
+      if (e.target?.closest?.('.ant-select-dropdown')) return
       if (customiseRef.current && !customiseRef.current.contains(e.target)) {
         setCustomiseOpen(false)
       }
@@ -268,6 +269,7 @@ export default function PractitionerDashboard({ store, navigate }) {
                 <Select
                   value={activeSpecialty}
                   onChange={handleProfessionChange}
+                  getPopupContainer={(trigger) => trigger.parentNode}
                   className="w-full font-bold text-xs"
                 >
                   <Option value="Physiotherapist">Physiotherapist</Option>

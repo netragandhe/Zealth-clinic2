@@ -3888,10 +3888,7 @@ const getClinicDetails = async (req, res, next) => {
 
     const clinic = await prisma.clinic.findUnique({ where: { id: clinicId } }).catch(() => null)
     if (!clinic) {
-      if (String(req.user?.role || '').toUpperCase() === 'SUPER_ADMIN') {
-        return res.json({ success: true, data: null })
-      }
-      return res.status(404).json({ success: false, message: 'Clinic record not found' })
+      return res.json({ success: true, data: null, message: 'Clinic record not found' })
     }
 
     res.json({ success: true, data: clinic })
@@ -4335,10 +4332,7 @@ const getIntegrations = async (req, res, next) => {
 
     const clinic = await prisma.clinic.findUnique({ where: { id: clinicId } })
     if (!clinic) {
-      if (String(req.user?.role || '').toUpperCase() === 'SUPER_ADMIN') {
-        return res.json({ success: true, data: DEFAULT_INTEGRATIONS })
-      }
-      return res.status(404).json({ success: false, message: 'Clinic record not found' })
+      return res.json({ success: true, data: DEFAULT_INTEGRATIONS, message: 'Clinic record not found' })
     }
 
     const flags = (clinic.featureFlags && typeof clinic.featureFlags === 'object') ? clinic.featureFlags : {}
