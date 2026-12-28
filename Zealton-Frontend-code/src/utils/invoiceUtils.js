@@ -1,4 +1,4 @@
-import { jsPDF } from 'jspdf'
+// jsPDF loaded dynamically on demand inside createReceiptPdf
 
 /**
  * Calculates the true outstanding balance for an invoice according to financial rules:
@@ -65,11 +65,12 @@ export function getInvoiceAmountPaid(invoice) {
  * @param {Object} [options={}]
  * @returns {jsPDF}
  */
-export function createReceiptPdf(invoice, options = {}) {
+export async function createReceiptPdf(invoice, options = {}) {
   if (!invoice || !invoice.id) {
     throw new Error('Invalid invoice record: missing required invoice identifier')
   }
 
+  const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' })
 
   const invoiceId = String(invoice.displayId || invoice.id)
@@ -233,8 +234,8 @@ export function createReceiptPdf(invoice, options = {}) {
  * @param {Object} [options={}]
  * @returns {{ doc: jsPDF, blob?: Blob, fileName: string }}
  */
-export function downloadReceiptPdf(invoice, options = {}) {
-  const doc = createReceiptPdf(invoice, options)
+export async function downloadReceiptPdf(invoice, options = {}) {
+  const doc = await createReceiptPdf(invoice, options)
   const invoiceId = String(invoice.displayId || invoice.id || 'INV')
   const fileName = `Receipt_${invoiceId}.pdf`
 

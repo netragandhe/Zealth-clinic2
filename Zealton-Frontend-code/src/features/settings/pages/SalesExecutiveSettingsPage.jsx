@@ -59,6 +59,7 @@ function renderTagIcon(iconName) {
 import { useClinicStore } from '../../../store/clinicStore'
 import { toast } from 'react-hot-toast'
 import { useNavigate } from 'react-router-dom'
+import dayjs from 'dayjs'
 import PatientSettings from '../../dashboard/components/patient/PatientSettings'
 import ClinicDetailsTab from '../components/ClinicDetailsTab'
 import SubscriptionPage from './SubscriptionPage'
@@ -67,7 +68,6 @@ import RolesPermissionsTab from '../components/RolesPermissionsTab'
 const { Option } = Select
 
 export default function SalesExecutiveSettingsPage() {
-  const [activeTemplateTab, setActiveTemplateTab] = useState('forms');
   const store = useClinicStore()
   const navigate = useNavigate()
   const userRole = store.userRole
@@ -75,6 +75,12 @@ export default function SalesExecutiveSettingsPage() {
   if (userRole === 'patient') {
     return <PatientSettings />
   }
+
+  return <SalesExecutiveSettingsPageInner store={store} navigate={navigate} userRole={userRole} />
+}
+
+function SalesExecutiveSettingsPageInner({ store, navigate, userRole }) {
+  const [activeTemplateTab, setActiveTemplateTab] = useState('forms');
 
   // Filter tabs by user role (memoized to prevent infinite useEffect loops)
   const tabs = React.useMemo(() => {

@@ -188,7 +188,7 @@ test('Invoice & Receipt Utility Tests - Task 2 Verification', async (t) => {
     assert.strictEqual(getInvoiceAmountPaid(null), 0)
   })
 
-  await t.test('6. Receipt PDF generation with valid invoice data produces a valid, readable PDF', () => {
+  await t.test('6. Receipt PDF generation with valid invoice data produces a valid, readable PDF', async () => {
     const validInvoice = {
       id: 20,
       displayId: 'INV-000020',
@@ -205,7 +205,7 @@ test('Invoice & Receipt Utility Tests - Task 2 Verification', async (t) => {
       ],
     }
 
-    const doc = createReceiptPdf(validInvoice)
+    const doc = await createReceiptPdf(validInvoice)
 
     // Document must have at least 1 page
     assert.strictEqual(doc.internal.getNumberOfPages(), 1, 'PDF must generate exactly 1 page')
@@ -225,23 +225,23 @@ test('Invoice & Receipt Utility Tests - Task 2 Verification', async (t) => {
     assert.ok(rawPdfString.includes('PAID IN FULL'), 'PDF stream must include PAID status badge text')
   })
 
-  await t.test('7. Receipt PDF generation gracefully validates missing or invalid invoice data', () => {
+  await t.test('7. Receipt PDF generation gracefully validates missing or invalid invoice data', async () => {
     // Missing invoice parameter
-    assert.throws(
+    await assert.rejects(
       () => createReceiptPdf(null),
       /Invalid invoice record/,
       'Should throw descriptive error when invoice is null'
     )
 
     // Missing invoice id
-    assert.throws(
+    await assert.rejects(
       () => createReceiptPdf({ amount: 100 }),
       /Invalid invoice record/,
       'Should throw descriptive error when invoice has no identifier'
     )
   })
 
-  await t.test('8. downloadReceiptPdf operates safely in headless/Node environment', () => {
+  await t.test('8. downloadReceiptPdf operates safely in headless/Node environment', async () => {
     const invoice = {
       id: 'INV-000019',
       amount: 120.0,
@@ -249,7 +249,7 @@ test('Invoice & Receipt Utility Tests - Task 2 Verification', async (t) => {
     }
 
     // In Node (where window is undefined), downloadReceiptPdf must return doc and fileName gracefully
-    const result = downloadReceiptPdf(invoice)
+    const result = await downloadReceiptPdf(invoice)
     assert.ok(result.doc, 'Returns valid jsPDF doc')
     assert.strictEqual(result.fileName, 'Receipt_INV-000019.pdf', 'Generates correct file name')
   })

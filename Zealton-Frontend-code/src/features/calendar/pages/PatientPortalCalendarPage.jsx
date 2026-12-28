@@ -675,6 +675,11 @@ export default function PatientPortalCalendarPage() {
     return <SalesCalendarView store={store} navigate={navigate} />
   }
 
+  return <PatientPortalCalendarPageInner store={store} navigate={navigate} location={location} />
+}
+
+function PatientPortalCalendarPageInner({ store, navigate, location }) {
+
   // Base configurations states
   const [weekStart, setWeekStart] = useState(() => dayjs().startOf('week'))
   const [viewMode, setViewMode] = useState('7 Days')

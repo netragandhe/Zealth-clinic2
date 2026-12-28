@@ -39,6 +39,7 @@ import {
 import { useClinicStore } from '../../../store/clinicStore'
 import { toast } from 'react-hot-toast'
 import { useNavigate } from 'react-router-dom'
+import dayjs from 'dayjs'
 import PatientSettings from '../../dashboard/components/patient/PatientSettings'
 import ClinicDetailsTab from '../components/ClinicDetailsTab'
 import SubscriptionPage from './SubscriptionPage'
@@ -80,7 +81,6 @@ const { Option } = Select
 const SHOW_2FA = false
 
 export default function PractitionerSettingsPage() {
-  const [activeTemplateTab, setActiveTemplateTab] = useState('forms')
   const store = useClinicStore()
   const navigate = useNavigate()
   const userRole = store.userRole
@@ -88,6 +88,12 @@ export default function PractitionerSettingsPage() {
   if (userRole === 'patient') {
     return <PatientSettings />
   }
+
+  return <PractitionerSettingsPageInner store={store} navigate={navigate} userRole={userRole} />
+}
+
+function PractitionerSettingsPageInner({ store, navigate, userRole }) {
+  const [activeTemplateTab, setActiveTemplateTab] = useState('forms')
 
   // Filter tabs by user role
   const tabs = React.useMemo(() => {
@@ -144,6 +150,11 @@ export default function PractitionerSettingsPage() {
   }, [activeTab])
 
   const [form] = Form.useForm()
+  const [editingService, setEditingService] = useState(null)
+  const [serviceModalOpen, setServiceModalOpen] = useState(false)
+  const [serviceForm] = Form.useForm()
+  const [editingCancellation, setEditingCancellation] = useState(null)
+  const [cancellationText, setCancellationText] = useState('')
   const [editingForm, setEditingForm] = useState(null)
   const [formModalOpen, setFormModalOpen] = useState(false)
   const [formEdit] = Form.useForm()
@@ -3648,192 +3659,6 @@ export default function PractitionerSettingsPage() {
                 ]}
               />
             </div>
-          </div>
-        )
-
-      case 'security':
-        return (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 m-0">Security Settings</h2>
-              <p className="text-slate-400 text-xs mt-1 font-semibold">
-                Enable multi-factor protection, manage connected device logs, and reset secure passwords.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* 2FA Card */}
-              {SHOW_2FA && (
-                <Card className="border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm">
-                  <div className="flex items-center gap-3 mb-4">
-                    <SafetyCertificateOutlined className="text-[#8C4BFF]" style={{ fontSize: 20 }} />
-                    <h3 className="text-base font-extrabold text-slate-800 dark:text-slate-200 m-0">Two-Factor Authentication (2FA)</h3>
-                  </div>
-                  <p className="text-xs text-slate-500 mb-5 leading-relaxed font-semibold">
-                    Add an extra layer of protection to your clinician accounts. Requires a one-time passcode at sign-in.
-                  </p>
-
-                  <div className="flex justify-between items-center bg-slate-50 dark:bg-slate-800 p-4 rounded-xl mb-5 border border-slate-100 dark:border-slate-800">
-                    <div>
-                      <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block">2FA Status</span>
-                      <span className="text-[10px] text-slate-400 font-semibold mt-0.5 block">Protects clinic administration</span>
-                    </div>
-                    <Tag color={tfaEnabled ? 'success' : 'default'} className="rounded-full border-none font-bold text-[10px] uppercase px-3">
-                      {tfaEnabled ? 'Enabled' : 'Disabled'}
-                    </Tag>
-                  </div>
-
-                  <div className="space-y-4">
-                    <div>
-                      <span className="text-xs font-bold text-slate-600 block mb-2">Select Method</span>
-                      <Radio.Group
-                        value={tfaMethod}
-                        onChange={(e) => setTfaMethod(e.target.value)}
-                        className="w-full flex flex-col gap-2"
-                      >
-                        <Radio value="app" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                          Authenticator App (Recommended)
-                        </Radio>
-                        <Radio value="sms" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                          SMS Verification Code
-                        </Radio>
-                        <Radio value="email" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                          Email OTP Code
-                        </Radio>
-                      </Radio.Group>
-                    </div>
-
-                    <div className="pt-3 flex gap-2">
-                      <Button
-                        onClick={() => {
-                          setTfaEnabled(!tfaEnabled)
-                          toast.success(`2FA turned ${!tfaEnabled ? 'ON' : 'OFF'} successfully!`)
-                        }}
-                        type={tfaEnabled ? 'default' : 'primary'}
-                        className="rounded-xl font-bold h-9"
-                        style={!tfaEnabled ? { backgroundColor: '#8C4BFF', border: 'none' } : {}}
-                      >
-                        {tfaEnabled ? 'Disable 2FA' : 'Enable 2FA'}
-                      </Button>
-                      {tfaEnabled && (
-                        <Button
-                          onClick={() => {
-                            Modal.info({
-                              title: 'Backup Codes Generated',
-                              content: (
-                                <div className="mt-3 space-y-2">
-                                  <p className="text-xs text-slate-400 font-semibold mb-3">
-                                    Save these codes securely. Each can be used once if you lose device access:
-                                  </p>
-                                  <div className="grid grid-cols-2 gap-2 text-center font-mono bg-slate-50 dark:bg-slate-800 p-3 rounded-xl border border-slate-100 dark:border-slate-800 text-sm font-bold text-[#8C4BFF]">
-                                    <span>4812-9921</span>
-                                    <span>3821-4902</span>
-                                    <span>2891-3829</span>
-                                    <span>1829-4821</span>
-                                  </div>
-                                </div>
-                              ),
-                            })
-                          }}
-                          className="rounded-xl h-9"
-                        >
-                          Backup Codes
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                </Card>
-              )}
-
-              {/* Password change card */}
-              <Card className="border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm">
-                <div className="flex items-center gap-3 mb-4">
-                  <LockOutlined className="text-[#8C4BFF]" style={{ fontSize: 20 }} />
-                  <h3 className="text-base font-extrabold text-slate-800 dark:text-slate-200 m-0">Password Change</h3>
-                </div>
-                <Form
-                  layout="vertical"
-                  onFinish={(values) => {
-                    toast.success('Your secure password updated!')
-                  }}
-                  className="space-y-3"
-                >
-                  <Form.Item name="oldPass" label="Current Password" required>
-                    <Input.Password className="rounded-xl h-9 text-xs" />
-                  </Form.Item>
-                  <Form.Item name="newPass" label="New Secure Password" required>
-                    <Input.Password className="rounded-xl h-9 text-xs" />
-                  </Form.Item>
-
-                  <button
-                    type="submit"
-                    className="bg-[#0E1B33] hover:bg-[#1A2E50] text-white border-none font-bold h-10 px-5 rounded-xl cursor-pointer w-full transition-colors mt-3"
-                  >
-                    Change Account Password
-                  </button>
-                </Form>
-              </Card>
-            </div>
-
-            {/* Trusted Devices and Log */}
-            <Card className="border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-              <h3 className="text-base font-extrabold text-slate-800 dark:text-slate-200 px-6 py-4 border-b border-slate-50 m-0">
-                Login History & Connected Devices
-              </h3>
-              <Table
-                dataSource={trustedDevices}
-                pagination={false}
-                columns={[
-                  {
-                    title: <span className="text-[10px] uppercase font-bold text-slate-400">Connected Device</span>,
-                    dataIndex: 'device',
-                    render: (text) => <span className="font-bold text-slate-800 dark:text-slate-200 text-xs">{text}</span>,
-                  },
-                  {
-                    title: <span className="text-[10px] uppercase font-bold text-slate-400">IP Address</span>,
-                    dataIndex: 'ip',
-                    render: (text) => <span className="font-mono text-xs text-slate-500">{text}</span>,
-                  },
-                  {
-                    title: <span className="text-[10px] uppercase font-bold text-slate-400">Timestamp</span>,
-                    dataIndex: 'time',
-                  },
-                  {
-                    title: <span className="text-[10px] uppercase font-bold text-slate-400">Location</span>,
-                    dataIndex: 'location',
-                  },
-                  {
-                    title: <span className="text-[10px] uppercase font-bold text-slate-400">Status</span>,
-                    dataIndex: 'status',
-                    render: (status) => (
-                      <Tag color={status.includes('Active') ? 'purple' : 'default'} className="rounded-full border-none font-bold text-[9px] uppercase px-2.5">
-                        {status}
-                      </Tag>
-                    ),
-                  },
-                  {
-                    title: '',
-                    key: 'actions',
-                    align: 'right',
-                    render: (_, record) => (
-                      record.status.includes('Active') && record.key !== '1' ? (
-                        <Button
-                          size="small"
-                          danger
-                          onClick={() => {
-                            setTrustedDevices(trustedDevices.filter(d => d.key !== record.key))
-                            toast.success('Device session revoked successfully!')
-                          }}
-                          className="rounded-lg text-[10px] font-bold"
-                        >
-                          Revoke
-                        </Button>
-                      ) : null
-                    ),
-                  },
-                ]}
-              />
-            </Card>
           </div>
         )
 

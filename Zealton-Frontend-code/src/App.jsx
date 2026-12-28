@@ -1,24 +1,68 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, lazy, Suspense } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ConfigProvider, theme } from 'antd'
 import { Toaster } from 'react-hot-toast'
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
 import { SocketProvider } from './context/SocketContext'
-import { LoginPage, ForgotPasswordPage, RegisterPage } from './features/auth'
-import LandingPage from './features/landing/LandingPage'
-import DashboardLayout from './layouts/DashboardLayout'
-import { DashboardPage, SuperAdminDashboardPage, SalesExecutiveDashboardPage, ClinicAdminDashboardPage, PractitionerDashboardPage, PatientPortalDashboardPage } from './features/dashboard'
-import { CalendarPage, SuperAdminCalendarPage, SalesExecutiveCalendarPage, ClinicAdminCalendarPage, PractitionerCalendarPage, PatientPortalCalendarPage } from './features/calendar'
-import { PatientsPage, ClientProfilePage, WaitlistPage, ContactsPage, ContactProfilePage } from './features/patients'
-import { InvoicesPage } from './features/invoices'
-import { ReportsPage, DocumentsPage } from './features/reports'
-import { SettingsPage, SuperAdminSettingsPage, SalesExecutiveSettingsPage, ClinicAdminSettingsPage, PractitionerSettingsPage, PatientPortalSettingsPage, AdminPage, BranchPage, DoctorsManagePage, SubscriptionPage, AiNotePage, TenantPage, PaymentTermsPage, TemplateManagePage, AdminProfilePage } from './features/settings'
-import { PaymentsPage } from './features/payments'
-import { ProductsPage } from './features/products'
-import LiveChatPage from './features/chat/pages/LiveChatPage'
+import LoginPage from './features/auth/pages/LoginPage'
 import { useClinicStore } from './store/clinicStore'
 import { usePageTitle } from './hooks/usePageTitle'
+
+const LandingPage = lazy(() => import('./features/landing/LandingPage'))
+const ForgotPasswordPage = lazy(() => import('./features/auth/pages/ForgotPasswordPage'))
+const RegisterPage = lazy(() => import('./features/auth/pages/RegisterPage'))
+const DashboardLayout = lazy(() => import('./layouts/DashboardLayout'))
+
+const DashboardPage = lazy(() => import('./features/dashboard/pages/DashboardPage'))
+const SuperAdminDashboardPage = lazy(() => import('./features/dashboard/pages/SuperAdminDashboardPage'))
+const SalesExecutiveDashboardPage = lazy(() => import('./features/dashboard/pages/SalesExecutiveDashboardPage'))
+const ClinicAdminDashboardPage = lazy(() => import('./features/dashboard/pages/ClinicAdminDashboardPage'))
+const PractitionerDashboardPage = lazy(() => import('./features/dashboard/pages/PractitionerDashboardPage'))
+const PatientPortalDashboardPage = lazy(() => import('./features/dashboard/pages/PatientPortalDashboardPage'))
+
+const CalendarPage = lazy(() => import('./features/calendar/pages/CalendarPage'))
+const SuperAdminCalendarPage = lazy(() => import('./features/calendar/pages/SuperAdminCalendarPage'))
+const SalesExecutiveCalendarPage = lazy(() => import('./features/calendar/pages/SalesExecutiveCalendarPage'))
+const ClinicAdminCalendarPage = lazy(() => import('./features/calendar/pages/ClinicAdminCalendarPage'))
+const PractitionerCalendarPage = lazy(() => import('./features/calendar/pages/PractitionerCalendarPage'))
+const PatientPortalCalendarPage = lazy(() => import('./features/calendar/pages/PatientPortalCalendarPage'))
+
+const PatientsPage = lazy(() => import('./features/patients/pages/PatientsPage'))
+const ClientProfilePage = lazy(() => import('./features/patients/pages/ClientProfilePage'))
+const WaitlistPage = lazy(() => import('./features/patients/pages/WaitlistPage'))
+const ContactsPage = lazy(() => import('./features/patients/pages/ContactsPage'))
+const ContactProfilePage = lazy(() => import('./features/patients/pages/ContactProfilePage'))
+
+const InvoicesPage = lazy(() => import('./features/invoices/pages/InvoicesPage'))
+const ReportsPage = lazy(() => import('./features/reports/pages/ReportsPage'))
+const DocumentsPage = lazy(() => import('./features/reports/pages/DocumentsPage'))
+
+const SettingsPage = lazy(() => import('./features/settings/pages/SettingsPage'))
+const SuperAdminSettingsPage = lazy(() => import('./features/settings/pages/SuperAdminSettingsPage'))
+const SalesExecutiveSettingsPage = lazy(() => import('./features/settings/pages/SalesExecutiveSettingsPage'))
+const ClinicAdminSettingsPage = lazy(() => import('./features/settings/pages/ClinicAdminSettingsPage'))
+const PractitionerSettingsPage = lazy(() => import('./features/settings/pages/PractitionerSettingsPage'))
+const PatientPortalSettingsPage = lazy(() => import('./features/settings/pages/PatientPortalSettingsPage'))
+const AdminPage = lazy(() => import('./features/settings/pages/AdminPage'))
+const BranchPage = lazy(() => import('./features/settings/pages/BranchPage'))
+const DoctorsManagePage = lazy(() => import('./features/settings/pages/DoctorsManagePage'))
+const SubscriptionPage = lazy(() => import('./features/settings/pages/SubscriptionPage'))
+const AiNotePage = lazy(() => import('./features/settings/pages/AiNotePage'))
+const TenantPage = lazy(() => import('./features/settings/pages/TenantPage'))
+const PaymentTermsPage = lazy(() => import('./features/settings/pages/PaymentTermsPage'))
+const TemplateManagePage = lazy(() => import('./features/settings/pages/TemplateManagePage'))
+const AdminProfilePage = lazy(() => import('./features/settings/pages/AdminProfilePage'))
+
+const PaymentsPage = lazy(() => import('./features/payments/pages/PaymentsPage'))
+const ProductsPage = lazy(() => import('./features/products/pages/ProductsPage'))
+const LiveChatPage = lazy(() => import('./features/chat/pages/LiveChatPage'))
+
+const PageLoader = () => (
+  <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 text-slate-500 text-sm font-medium">
+    Loading...
+  </div>
+)
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -85,7 +129,8 @@ function App() {
         >
           <Toaster position="top-right" toastOptions={{ duration: 3000 }} />
         <BrowserRouter>
-          <Routes>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
             {/* Public Landing Page */}
             <Route path="/" element={<LandingPage />} />
 
@@ -376,6 +421,7 @@ function App() {
             {/* Catch-all redirects to login */}
             <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
+          </Suspense>
         </BrowserRouter>
       </ConfigProvider>
     </SocketProvider>

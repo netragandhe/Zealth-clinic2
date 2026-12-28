@@ -1,5 +1,6 @@
 const { verifyAccessToken } = require('../utils/token')
 const prisma = require('../config/db')
+const { checkUserClinicSuspended } = require('../utils/tenantContext')
 
 const authenticate = async (req, res, next) => {
   try {
@@ -26,6 +27,14 @@ const authenticate = async (req, res, next) => {
                   message: 'Session has been revoked or expired. Please log in again.',
                 })
               }
+            }
+            const suspendedErr = await checkUserClinicSuspended(user)
+            if (suspendedErr) {
+              return res.status(suspendedErr.status).json({
+                success: false,
+                code: suspendedErr.code,
+                message: suspendedErr.message,
+              })
             }
             req.user = user
             req.authSessionId = decoded.sid || null

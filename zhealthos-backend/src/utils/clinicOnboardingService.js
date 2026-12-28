@@ -328,7 +328,7 @@ const provisionClinicWithOnboarding = async ({
         plan: planLabel,
         billingCycle: subscriptionData?.billingCycle || 'Monthly',
         amount: subAmount,
-        status: clinic.status === 'Suspended' ? 'Suspended' : 'Active',
+        status: subscriptionData?.status || (clinic.status === 'Suspended' ? 'Suspended' : 'Active'),
       },
     })
 

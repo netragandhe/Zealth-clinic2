@@ -201,7 +201,7 @@ function SalesCalendarView({ store, navigate }) {
             icon={<PlusOutlined />}
             onClick={() => {
               form.resetFields()
-              setCreateModalVisible(true)
+              setBookModalVisible(true)
             }}
             style={{ backgroundColor: '#F59E0B', borderColor: '#F59E0B' }}
             className="rounded-xl font-bold text-xs h-10 shadow-sm text-white"
@@ -673,6 +673,11 @@ export default function PractitionerCalendarPage() {
   if (store.userRole === 'sales') {
     return <SalesCalendarView store={store} navigate={navigate} />
   }
+
+  return <PractitionerCalendarPageInner store={store} navigate={navigate} location={location} />
+}
+
+function PractitionerCalendarPageInner({ store, navigate, location }) {
 
   // Base configurations states
   const [weekStart, setWeekStart] = useState(() => dayjs().startOf('week'))

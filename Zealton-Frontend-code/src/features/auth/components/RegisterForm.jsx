@@ -153,8 +153,18 @@ export default function RegisterForm() {
       })
 
       if (res.data?.success) {
-        toast.success(res.data?.message || 'Organization registered successfully! Welcome to ZealthOS.')
-        navigate('/login', { state: { registeredEmail: values.email } })
+        const isPending = Boolean(res.data?.data?.upgradePending)
+        toast.success(
+          res.data?.message || 'Organization registered successfully! Welcome to ZealthOS.',
+          { duration: isPending ? 6000 : 3000 }
+        )
+        navigate('/login', {
+          state: {
+            registeredEmail: values.email,
+            upgradePending: isPending,
+            requestedPlan: res.data?.data?.requestedPlan || null,
+          },
+        })
       } else {
         toast.error(res.data?.message || 'Registration failed')
       }
@@ -174,15 +184,22 @@ export default function RegisterForm() {
       </div>
 
       {selectedPlan && (
-        <div className="mb-3.5 px-3.5 py-2 rounded-xl bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-800 text-xs font-semibold text-violet-700 dark:text-violet-300 flex items-center justify-between shadow-sm">
-          <span>✨ Selected Plan: <strong className="capitalize">{selectedPlan}</strong> ({selectedCycle})</span>
-          <button
-            type="button"
-            onClick={() => navigate('/#pricing')}
-            className="text-[11px] text-violet-600 dark:text-violet-400 font-bold underline bg-transparent border-0 cursor-pointer hover:opacity-80"
-          >
-            Change
-          </button>
+        <div className="mb-3.5 px-3.5 py-2 rounded-xl bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-800 text-xs font-semibold text-violet-700 dark:text-violet-300 shadow-sm space-y-1">
+          <div className="flex items-center justify-between">
+            <span>✨ Selected Plan: <strong className="capitalize">{selectedPlan}</strong> ({selectedCycle})</span>
+            <button
+              type="button"
+              onClick={() => navigate('/#pricing')}
+              className="text-[11px] text-violet-600 dark:text-violet-400 font-bold underline bg-transparent border-0 cursor-pointer hover:opacity-80"
+            >
+              Change
+            </button>
+          </div>
+          {selectedPlan.trim().toLowerCase() !== 'basic' && (
+            <p className="text-[11px] text-amber-700 dark:text-amber-300 m-0 font-medium">
+              Your workspace starts on the Basic plan and your upgrade to {selectedPlan} will be pending Super Admin approval.
+            </p>
+          )}
         </div>
       )}
 

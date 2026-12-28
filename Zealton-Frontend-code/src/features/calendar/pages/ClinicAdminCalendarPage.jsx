@@ -680,6 +680,11 @@ export default function ClinicAdminCalendarPage() {
     return <SalesCalendarView store={store} navigate={navigate} />
   }
 
+  return <ClinicAdminCalendarPageInner store={store} navigate={navigate} location={location} />
+}
+
+function ClinicAdminCalendarPageInner({ store, navigate, location }) {
+
   // Base configurations states
   const [weekStart, setWeekStart] = useState(() => dayjs())
   const [viewMode, setViewMode] = useState('7 Days')

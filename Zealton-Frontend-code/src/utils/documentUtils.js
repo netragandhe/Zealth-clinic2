@@ -1,4 +1,4 @@
-import { jsPDF } from 'jspdf'
+// jsPDF loaded dynamically on demand inside createDocumentPdf
 import dayjs from './dateUtils.js'
 
 /**
@@ -162,11 +162,12 @@ export function isPatientAuthorizedForDocument(document, patient) {
  * @param {Object} [options={}]
  * @returns {jsPDF}
  */
-export function createDocumentPdf(documentRecord, options = {}) {
+export async function createDocumentPdf(documentRecord, options = {}) {
   if (!documentRecord || !documentRecord.name) {
     throw new Error('Invalid document record: missing required document name')
   }
 
+  const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' })
 
   const docName = String(documentRecord.name)
@@ -359,7 +360,7 @@ export async function downloadDocumentFile(documentRecord, options = {}) {
   }
 
   // 3. Fallback: Generate an official vector PDF with full verified metadata
-  const doc = createDocumentPdf(documentRecord, options)
+  const doc = await createDocumentPdf(documentRecord, options)
   if (typeof window !== 'undefined' && window.URL && window.document) {
     const blob = doc.output('blob')
     const blobUrl = window.URL.createObjectURL(blob)

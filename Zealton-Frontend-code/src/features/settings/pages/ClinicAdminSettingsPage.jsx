@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import dayjs from 'dayjs'
 import { Form, Input, Select, Checkbox, Space, Card, Radio, Table, Modal, Button, Tag, Divider, Tabs, Tooltip } from 'antd'
 import {
   ApiOutlined,
@@ -172,7 +173,6 @@ function buildCurrentSessionRows() {
 }
 
 export default function ClinicAdminSettingsPage() {
-  const [activeTemplateTab, setActiveTemplateTab] = useState('forms');
   const store = useClinicStore()
   const navigate = useNavigate()
   const userRole = store.userRole
@@ -180,6 +180,12 @@ export default function ClinicAdminSettingsPage() {
   if (userRole === 'patient') {
     return <PatientSettings />
   }
+
+  return <ClinicAdminSettingsPageInner store={store} navigate={navigate} userRole={userRole} />
+}
+
+function ClinicAdminSettingsPageInner({ store, navigate, userRole }) {
+  const [activeTemplateTab, setActiveTemplateTab] = useState('forms');
 
   // Filter tabs by user role (memoized to prevent infinite useEffect loops)
   const tabs = React.useMemo(() => {
@@ -1417,12 +1423,6 @@ export default function ClinicAdminSettingsPage() {
             <Card className="border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm"><h3 className="font-bold">Privacy Policy</h3><p className="text-slate-500 text-sm">Clinic privacy policy document.</p></Card>
           </div>
         )
-      case 'clinic_details':
-        return <ClinicDetailsTab />
-      case 'roles_permissions':
-        return <RolesPermissionsTab />
-      case 'subscription':
-        return <SubscriptionPage />
       case 'integrations':
         const currentList = integrationsList.length > 0 ? integrationsList : store.integrations
         const displayIntegrations = currentList.filter(item => {

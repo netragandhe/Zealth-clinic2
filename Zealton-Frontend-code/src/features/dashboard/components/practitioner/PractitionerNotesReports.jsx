@@ -22,7 +22,7 @@ import {
 } from '@ant-design/icons'
 import { toast } from 'react-hot-toast'
 import { useLocation } from 'react-router-dom'
-import jsPDF from 'jspdf'
+// jsPDF loaded dynamically on demand inside downloadReportAsPdf
 import api from '../../../../api/axios'
 import { useClinicStore } from '../../../../store/clinicStore'
 import { calculateClinicalProgress, calculateGoalAchievement } from '../../../patients/utils/clinicalOutcomeEngine'
@@ -601,7 +601,8 @@ export default function PractitionerNotesReports({ patientId, clientPatient } = 
     ) || null
   }
 
-  const downloadReportAsPdf = (titleText, bodyText, patientNameVal, repTypeVal, clinicianVal) => {
+  const downloadReportAsPdf = async (titleText, bodyText, patientNameVal, repTypeVal, clinicianVal) => {
+    const { default: jsPDF } = await import('jspdf')
     const doc = new jsPDF()
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(16)

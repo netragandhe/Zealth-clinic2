@@ -1654,34 +1654,76 @@ const updateClinicStatus = async (req, res, next) => {
 const updateClinicTier = async (req, res, next) => {
   try {
     const { id } = req.params
-    const { tier } = req.body
+    const { tier, paid } = req.body
+    const targetTier = (tier && String(tier).trim()) || 'Basic'
 
-    let nextRevenue = 100
-    if (tier === 'Pro') nextRevenue = 250
-    if (tier === 'Enterprise') nextRevenue = 1000
+    const existingClinic = await prisma.clinic.findUnique({ where: { id } })
+    if (!existingClinic) {
+      return res.status(404).json({ success: false, message: 'Clinic not found' })
+    }
+
+    const activePlans = await prisma.subscriptionPlan.findMany({ where: { isActive: true } }).catch(() => [])
+    const matchedPlan = activePlans.find(
+      (p) => String(p.name || '').trim().toLowerCase() === targetTier.toLowerCase()
+    )
+    let planAmount = matchedPlan ? matchedPlan.monthlyPrice : 0
+    if (!matchedPlan) {
+      if (targetTier.toLowerCase() === 'pro') planAmount = 250
+      else if (targetTier.toLowerCase() === 'enterprise') planAmount = 1000
+    }
+
+    const existingFlags =
+      existingClinic.featureFlags && typeof existingClinic.featureFlags === 'object'
+        ? { ...existingClinic.featureFlags }
+        : {}
+    delete existingFlags.pendingPlanUpgrade
+
+    const { getAiLimitForTier } = require('../../utils/clinicOnboardingService')
+    const clinicUpdateData = {
+      tier: matchedPlan?.name || targetTier,
+      aiUsageLimit: getAiLimitForTier(matchedPlan?.name || targetTier),
+      featureFlags: existingFlags,
+    }
+    // Never count unpaid amounts as clinic revenue
+    if (paid === true) {
+      clinicUpdateData.revenue = planAmount
+    }
 
     const clinic = await prisma.clinic.update({
       where: { id },
-      data: {
-        tier: tier || 'Basic',
-        revenue: nextRevenue
-      }
+      data: clinicUpdateData,
     })
 
-    await createWithDisplayId({
-      modelName: 'subscription',
-      prefix: 'SUB',
-      buildData: (displayId) => ({
-        displayId,
-        clinicId: clinic.id,
-        clinicName: clinic.name,
-        plan: clinic.tier,
-        billingCycle: 'Annual',
-        amount: nextRevenue,
-        status: 'Active',
-        nextBillingDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
-      }),
+    const pendingSub = await prisma.subscription.findFirst({
+      where: { clinicId: clinic.id, status: 'Pending Approval' },
+      orderBy: { createdAt: 'desc' },
     }).catch(() => null)
+
+    if (pendingSub) {
+      await prisma.subscription.update({
+        where: { id: pendingSub.id },
+        data: {
+          plan: clinic.tier,
+          amount: planAmount || pendingSub.amount,
+          status: 'Active',
+        },
+      }).catch(() => null)
+    } else {
+      await createWithDisplayId({
+        modelName: 'subscription',
+        prefix: 'SUB',
+        buildData: (displayId) => ({
+          displayId,
+          clinicId: clinic.id,
+          clinicName: clinic.name,
+          plan: clinic.tier,
+          billingCycle: 'Monthly',
+          amount: planAmount,
+          status: 'Active',
+          nextBillingDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+        }),
+      }).catch(() => null)
+    }
 
     await createWithDisplayId({
       modelName: 'auditLog',
@@ -1689,7 +1731,7 @@ const updateClinicTier = async (req, res, next) => {
       buildData: (displayId) => ({
         displayId,
         category: 'Subscription',
-        action: `Upgraded subscription tier to ${tier} ($${nextRevenue}/mo)`,
+        action: `Approved/updated subscription tier to ${clinic.tier}`,
         actor: req.user?.name || 'Super Admin',
         role: req.user?.role || 'SUPER_ADMIN',
         target: `${clinic.name} (${clinic.id})`,

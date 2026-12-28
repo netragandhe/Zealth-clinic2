@@ -209,6 +209,12 @@ export default function HeadAdminClinics({ store: propStore }) {
         patientsCount: item.patientsCount !== undefined && item.patientsCount !== null ? item.patientsCount : 0,
         revenue: item.revenue !== undefined && item.revenue !== null ? item.revenue : 0,
         tier: item.tier || 'Basic',
+        pendingUpgrade:
+          item.featureFlags?.pendingPlanUpgrade?.requestedPlan ||
+          (Array.isArray(item.subscriptions)
+            ? item.subscriptions.find((s) => s.status === 'Pending Approval')?.plan
+            : null) ||
+          null,
         status: item.status || 'Active',
         featureFlags: item.featureFlags || { aiAssistant: true, whiteLabel: false, advancedReporting: false, patientPortal: true, waitlist: true },
         aiUsageCount: item.aiUsageCount || 0,
@@ -1393,10 +1399,17 @@ Issued By: ZealthOS Head Admin Platform
             {
               title: <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Subscription tier</span>,
               dataIndex: 'tier',
-              render: (tier) => (
-                <Tag color={tier === 'Enterprise' ? 'purple' : tier === 'Pro' ? 'blue' : 'default'} className="rounded-full border-none font-bold text-[9px] px-2.5 py-0.5">
-                  {tier}
-                </Tag>
+              render: (tier, record) => (
+                <div className="flex flex-wrap items-center gap-1">
+                  <Tag color={tier === 'Enterprise' ? 'purple' : tier === 'Pro' ? 'blue' : 'default'} className="rounded-full border-none font-bold text-[9px] px-2.5 py-0.5">
+                    {tier}
+                  </Tag>
+                  {record.pendingUpgrade && (
+                    <Tag color="warning" className="rounded-full border-none font-bold text-[9px] px-2 py-0.5">
+                      Pending: {record.pendingUpgrade}
+                    </Tag>
+                  )}
+                </div>
               )
             },
             {
@@ -1424,6 +1437,31 @@ Issued By: ZealthOS Head Admin Platform
               align: 'right',
               render: (_, record) => (
                 <Space onClick={(e) => e.stopPropagation()}>
+                  {record.pendingUpgrade && (
+                    <Button
+                      size="small"
+                      type="primary"
+                      className="rounded-lg text-[10px] font-bold bg-amber-500 hover:bg-amber-600 border-none"
+                      onClick={async () => {
+                        try {
+                          const res = await backendFetch(`/super-admin/clinics/${record.id}/tier`, {
+                            method: 'PUT',
+                            body: JSON.stringify({ tier: record.pendingUpgrade }),
+                          })
+                          if (res?.success) {
+                            toast.success(`Approved ${record.pendingUpgrade} upgrade for ${record.name}`)
+                            fetchClinicsFromBackend()
+                          } else {
+                            toast.error(res?.message || 'Failed to approve upgrade')
+                          }
+                        } catch (err) {
+                          toast.error('Failed to approve upgrade')
+                        }
+                      }}
+                    >
+                      Approve
+                    </Button>
+                  )}
                   <Button
                     type="text"
                     icon={<InfoCircleOutlined className="text-slate-400" />}

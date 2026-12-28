@@ -27,11 +27,7 @@ export const useClinicStore = create((set, get) => ({
     set({ darkMode: next })
   },
 
-  branches: [],
   setBranches: (branches) => set({ branches: Array.isArray(branches) ? branches : [] }),
-
-  patients: [],
-  setPatients: (patients) => set({ patients: Array.isArray(patients) ? patients : [] }),
 
   clinicDetails: null,
   setClinicDetails: (clinicDetails) => set({ clinicDetails }),
@@ -218,7 +214,6 @@ export const useClinicStore = create((set, get) => ({
   setDocuments: (documents) => set({ documents: Array.isArray(documents) ? documents : [] }),
 
   /* Clinical Tasks & Custom Categories (Requirement 2) */
-  tasks: [],
   taskCategories: [
     'Report Due',
     'Funding Review Due',
@@ -250,19 +245,10 @@ export const useClinicStore = create((set, get) => ({
     })
   },
   setTasks: (tasks) => set({ tasks: Array.isArray(tasks) ? tasks : [] }),
-  addTask: (task) => {
-    if (task.type) get().addTaskCategory(task.type)
-    set((state) => ({ tasks: [task, ...(state.tasks || [])] }))
-  },
   updateTask: (task) => {
     if (task.type) get().addTaskCategory(task.type)
     set((state) => ({
       tasks: (state.tasks || []).map((t) => (t.id === task.id ? { ...t, ...task } : t))
-    }))
-  },
-  updateTaskStatus: (id, newStatus) => {
-    set((state) => ({
-      tasks: (state.tasks || []).map((t) => (t.id === id ? { ...t, status: newStatus } : t))
     }))
   },
   deleteTask: (id) => {
@@ -287,86 +273,6 @@ export const useClinicStore = create((set, get) => ({
   /* Services offered */
   services: [],
 
-  /* Services Actions with live MySQL DB API Sync */
-  addService: async (data) => {
-    try {
-      const payload = {
-        name: data.name,
-        category: data.category || 'Therapeutic Supports',
-        price: parseFloat(data.price) || 0,
-        duration: parseInt(data.duration, 10) || 60,
-        ndisCode: data.ndisCode || '',
-        color: data.color || '#8C4BFF',
-        gst: data.gst || false,
-        taxable: data.taxable || false,
-        description: data.description || ''
-      }
-      const res = await createClinicService(payload)
-      if (res && res.success && res.data) {
-        const newService = res.data
-        set((state) => ({
-          services: [newService, ...state.services]
-        }))
-        return newService
-      }
-    } catch (err) {
-      console.error('❌ Error creating service in DB:', err)
-    }
-    const fallbackService = {
-      id: `s_${Date.now()}`,
-      name: data.name,
-      duration: parseInt(data.duration, 10) || 60,
-      ndisCode: data.ndisCode || '',
-      price: parseFloat(data.price) || 0,
-      color: data.color || '#8C4BFF',
-      archived: false
-    }
-    set((state) => ({ services: [fallbackService, ...state.services] }))
-    return fallbackService
-  },
-
-  editService: async (service) => {
-    try {
-      const payload = {
-        name: service.name,
-        category: service.category || 'Therapeutic Supports',
-        price: parseFloat(service.price) || 0,
-        duration: parseInt(service.duration, 10) || 60,
-        ndisCode: service.ndisCode || '',
-        color: service.color || '#8C4BFF',
-        archived: service.archived || false
-      }
-      await updateClinicService(service.id, payload).catch(() => null)
-    } catch (err) {
-      console.error('❌ Error updating service in DB:', err)
-    }
-    set((state) => ({
-      services: state.services.map((s) => (s.id === service.id ? { ...s, ...service } : s))
-    }))
-  },
-
-  archiveService: async (id) => {
-    try {
-      await updateClinicService(id, { archived: true }).catch(() => null)
-    } catch (err) {
-      console.error('❌ Error archiving service in DB:', err)
-    }
-    set((state) => ({
-      services: state.services.map((s) => (s.id === id ? { ...s, archived: true } : s))
-    }))
-  },
-
-  removeService: async (id) => {
-    try {
-      await deleteClinicService(id).catch(() => null)
-    } catch (err) {
-      console.error('❌ Error deleting service from DB:', err)
-    }
-    set((state) => ({
-      services: state.services.filter((s) => s.id !== id)
-    }))
-  },
-
   /* Cancellation reasons */
   cancellationReasons: DEFAULT_CANCELLATION_REASONS,
 
@@ -377,7 +283,6 @@ export const useClinicStore = create((set, get) => ({
 
   /* Primary patients registry */
   patients: [],
-  setPatients: (patients) => set({ patients: Array.isArray(patients) ? patients : [] }),
   fetchPatients: async () => {
     try {
       const res = await getPatients()

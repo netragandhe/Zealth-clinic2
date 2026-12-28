@@ -2,8 +2,8 @@ const crypto = require('crypto')
 const bcrypt = require('bcryptjs')
 const prisma = require('../../config/db')
 const { generateAccessToken, generateRefreshToken, verifyAccessToken, verifyRefreshToken } = require('../../utils/token')
-const { provisionClinicWithOnboarding } = require('../../utils/clinicOnboardingService')
-const { resolveClinicIdFromReq } = require('../../utils/tenantContext')
+const { provisionClinicWithOnboarding, getAiLimitForTier } = require('../../utils/clinicOnboardingService')
+const { resolveClinicIdFromReq, checkUserClinicSuspended } = require('../../utils/tenantContext')
 
 const login = async (req, res, next) => {
   try {
@@ -62,6 +62,15 @@ const login = async (req, res, next) => {
 
     if (!isMatch) {
       return res.status(401).json({ success: false, message: 'Invalid email or password.' })
+    }
+
+    const suspendedErr = await checkUserClinicSuspended(user)
+    if (suspendedErr) {
+      return res.status(suspendedErr.status).json({
+        success: false,
+        code: suspendedErr.code,
+        message: suspendedErr.message,
+      })
     }
 
     // Create persisted session record so both refreshToken and accessToken (sid) can be revoked on logout
@@ -124,11 +133,21 @@ const refresh = async (req, res, next) => {
     const decoded = verifyRefreshToken(refreshToken)
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
-      select: { id: true, email: true, role: true, status: true },
+      select: { id: true, email: true, role: true, status: true, profileData: true },
     })
     if (!user || (user.status && user.status.toUpperCase() !== 'ACTIVE')) {
       await prisma.refreshToken.deleteMany({ where: { id: savedToken.id } }).catch(() => null)
       return res.status(401).json({ success: false, message: 'Account inactive or not found.' })
+    }
+
+    const suspendedErr = await checkUserClinicSuspended(user)
+    if (suspendedErr) {
+      await prisma.refreshToken.deleteMany({ where: { id: savedToken.id } }).catch(() => null)
+      return res.status(suspendedErr.status).json({
+        success: false,
+        code: suspendedErr.code,
+        message: suspendedErr.message,
+      })
     }
 
     const payload = { userId: user.id, email: user.email, role: user.role, sid: savedToken.id }
@@ -191,16 +210,36 @@ const logout = async (req, res, next) => {
 
 const register = async (req, res, next) => {
   try {
-    const { organization, fullName, email, password, plan, billingCycle, amount } = req.body
+    const { organization, fullName, email, password, plan, billingCycle } = req.body
 
     if (!organization || !fullName || !email || !password) {
       return res.status(400).json({ success: false, message: 'All fields (Organization, Full Name, Email, Password) are required.' })
     }
 
     const cleanEmail = email.toLowerCase().trim()
-    const chosenPlan = plan ? plan.trim() : 'Basic'
-    const chosenCycle = billingCycle || 'Monthly'
-    const chosenAmount = typeof amount === 'number' ? amount : (parseFloat(amount) || 0.0)
+    const requestedPlanInput = (plan && String(plan).trim()) ? String(plan).trim() : 'Basic'
+    const rawCycle = (billingCycle && String(billingCycle).trim().toLowerCase()) || 'monthly'
+    const chosenCycle = rawCycle === 'yearly' ? 'Yearly' : (rawCycle === 'annual' ? 'Annual' : 'Monthly')
+    const isYearly = chosenCycle === 'Yearly' || chosenCycle === 'Annual'
+
+    // Look up active plan in SubscriptionPlan catalog; ignore any client-supplied amount
+    const activePlans = await prisma.subscriptionPlan.findMany({
+      where: { isActive: true },
+    })
+    const matchedPlan = activePlans.find(
+      (p) => String(p.name || '').trim().toLowerCase() === requestedPlanInput.toLowerCase()
+    )
+    if (!matchedPlan) {
+      return res.status(400).json({
+        success: false,
+        message: `Selected subscription plan "${requestedPlanInput}" is invalid or inactive.`,
+      })
+    }
+
+    const planPrice = isYearly
+      ? (typeof matchedPlan.yearlyPrice === 'number' ? matchedPlan.yearlyPrice : matchedPlan.monthlyPrice * 12)
+      : matchedPlan.monthlyPrice
+    const isBasicPlan = String(matchedPlan.name || '').trim().toLowerCase() === 'basic'
 
     // 1. Check if user with email already exists
     const existingUser = await prisma.user.findUnique({
@@ -217,17 +256,28 @@ const register = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'A clinic with this email address already exists.' })
     }
 
-    // 2. Atomically provision Clinic, Main Branch, Admin User, UserBranch, Subscription & Clinic Defaults
+    // 2. Always provision new clinics on Basic with Basic limits and revenue 0 (unpaid)
+    const pendingPlanUpgrade = isBasicPlan
+      ? null
+      : {
+          requestedPlan: matchedPlan.name,
+          billingCycle: chosenCycle,
+          quotedAmount: planPrice,
+          requestedAt: new Date().toISOString(),
+        }
+
     const { clinic, adminUser: user } = await provisionClinicWithOnboarding({
       clinicData: {
         name: organization.trim(),
         email: cleanEmail,
         contactPerson: fullName.trim(),
-        tier: chosenPlan,
+        tier: 'Basic',
+        aiUsageLimit: getAiLimitForTier('Basic'),
         status: 'Active',
         staffCount: 1,
         patientsCount: 0,
-        revenue: chosenAmount,
+        revenue: 0,
+        ...(pendingPlanUpgrade ? { featureFlags: { pendingPlanUpgrade } } : {}),
       },
       adminUserData: {
         email: cleanEmail,
@@ -235,12 +285,16 @@ const register = async (req, res, next) => {
         password,
       },
       subscriptionData: {
+        plan: matchedPlan.name,
         billingCycle: chosenCycle,
-        amount: chosenAmount,
+        amount: planPrice,
+        status: isBasicPlan ? 'Active' : 'Pending Approval',
       },
       auditData: {
         category: 'Registration',
-        action: `New Clinic registered: ${organization.trim()}`,
+        action: isBasicPlan
+          ? `New Clinic registered: ${organization.trim()} (Basic)`
+          : `New Clinic registered: ${organization.trim()} on Basic (Upgrade to ${matchedPlan.name} pending approval)`,
         actor: fullName.trim(),
         role: 'CLINIC_ADMIN',
         severity: 'Info',
@@ -265,7 +319,9 @@ const register = async (req, res, next) => {
 
     return res.status(201).json({
       success: true,
-      message: 'Organization registered successfully!',
+      message: isBasicPlan
+        ? 'Organization registered successfully!'
+        : `Organization registered on the Basic plan! Your upgrade request to ${matchedPlan.name} is pending Super Admin approval.`,
       data: {
         user: {
           id: user.id,
@@ -273,13 +329,17 @@ const register = async (req, res, next) => {
           email: user.email,
           role: user.role,
           clinicId: clinic.id,
-          clinicName: clinic.name
+          clinicName: clinic.name,
+          tier: clinic.tier,
         },
         clinic: {
           id: clinic.id,
           displayId: clinic.displayId,
-          name: clinic.name
+          name: clinic.name,
+          tier: clinic.tier,
         },
+        upgradePending: !isBasicPlan,
+        requestedPlan: isBasicPlan ? null : matchedPlan.name,
         accessToken,
         refreshToken
       }

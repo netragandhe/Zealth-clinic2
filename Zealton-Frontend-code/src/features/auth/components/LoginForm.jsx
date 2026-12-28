@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Form, Input, Button, Checkbox, Alert } from 'antd'
 import { MailOutlined, LockOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import { Link, useNavigate } from 'react-router-dom'
@@ -61,6 +61,16 @@ export default function LoginForm() {
   const store = useClinicStore()
   const [loading, setLoading] = useState(false)
   const [loginError, setLoginError] = useState('')
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const suspendedMsg = sessionStorage.getItem('clinic_suspended_message')
+    if (suspendedMsg) {
+      sessionStorage.removeItem('clinic_suspended_message')
+      setLoginError(suspendedMsg)
+      toast.error(suspendedMsg)
+    }
+  }, [])
 
   // Separate development & production authentication configuration:
   // Strictly disabled in production environment or when VITE_ENABLE_DEMO_LOGIN !== 'true'

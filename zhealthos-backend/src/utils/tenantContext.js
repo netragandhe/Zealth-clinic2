@@ -106,7 +106,43 @@ const checkRecordClinicAccess = (recordClinicId, userRole, userClinicId, label =
   return null
 }
 
+const SUSPENDED_CHECK_ROLES = new Set(['CLINIC_ADMIN', 'PRACTITIONER', 'PATIENT'])
+
+/**
+ * Block CLINIC_ADMIN, PRACTITIONER, and PATIENT users when their resolved clinic
+ * exists and has status 'Suspended'. Does not block SUPER_ADMIN, SALES_EXECUTIVE,
+ * or users whose clinic record is missing.
+ */
+const checkUserClinicSuspended = async (user) => {
+  if (!user) return null
+  const role = String(user.role || '').toUpperCase()
+  if (!SUSPENDED_CHECK_ROLES.has(role)) return null
+
+  const clinicId = await resolveClinicIdFromReq({ user }).catch(() => null)
+  if (!clinicId) return null
+
+  const clinic = await prisma.clinic
+    .findUnique({
+      where: { id: clinicId },
+      select: { id: true, name: true, status: true },
+    })
+    .catch(() => null)
+
+  if (!clinic) return null
+
+  if (String(clinic.status || '').trim().toLowerCase() === 'suspended') {
+    return {
+      status: 403,
+      code: 'CLINIC_SUSPENDED',
+      message: 'Your clinic account has been suspended. Please contact your clinic administrator or support.',
+    }
+  }
+
+  return null
+}
+
 module.exports = {
   resolveClinicIdFromReq,
   checkRecordClinicAccess,
+  checkUserClinicSuspended,
 }

@@ -1,0 +1,45 @@
+# Old nested git histories backup (kept locally for safety)
+.old-git-backup/
+
+# Dependencies
+node_modules/
+/.pnp
+.pnp.js
+
+# Build outputs & caches
+dist/
+build/
+.vite/
+.cache/
+.parcel-cache/
+.eslintcache
+coverage/
+out/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Database dumps (allow Prisma migrations only)
+*.sql
+!zhealthos-backend/prisma/migrations/**/*.sql
+!**/prisma/migrations/**/*.sql
+
+# Logs & temp
+*.log
+logs/
+scratch/
+temp/
+tmp/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Root-level local scratch scripts & notes
+/*.js
+/*.txt

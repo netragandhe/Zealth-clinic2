@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react'
 import { DatePicker, Select, Switch, Card, Button, Tooltip as AntdTooltip } from 'antd'
-import jsPDF from 'jspdf'
-import autoTable from 'jspdf-autotable'
+// jsPDF and jspdf-autotable loaded dynamically on demand inside handleDownloadPDF
 import {
   ArrowUpOutlined,
   DollarOutlined,
@@ -199,13 +198,17 @@ export default function ReportsPage() {
   }, [liveReportData])
 
   // Exports Handlers
-  const handleDownloadPDF = () => {
+  const handleDownloadPDF = async () => {
     const tableData = effectiveTableData
     if (!tableData || tableData.rows.length === 0) {
       toast.error('No data available to generate PDF.')
       return
     }
 
+    const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+      import('jspdf'),
+      import('jspdf-autotable'),
+    ])
     const doc = new jsPDF()
     const reportTitle = SPECIFIC_REPORTS[reportCategory]?.find(r => r.value === specificReport)?.label || 'Report'
     

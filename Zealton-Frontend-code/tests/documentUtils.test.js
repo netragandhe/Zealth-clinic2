@@ -176,7 +176,7 @@ test('Document Utility Tests - Task 3 Verification', async (t) => {
 
   // ─── D. Receipt PDF Generation ────────────────────────────────────────────
 
-  await t.test('D1. createDocumentPdf generates valid, readable PDF with required clinical fields', () => {
+  await t.test('D1. createDocumentPdf generates valid, readable PDF with required clinical fields', async () => {
     const doc = {
       id: '752785ab',
       name: 'Software_Completion_Status.pdf',
@@ -187,7 +187,7 @@ test('Document Utility Tests - Task 3 Verification', async (t) => {
       uploadBy: 'op agrawal',
       status: 'Active',
     }
-    const pdf = createDocumentPdf(doc)
+    const pdf = await createDocumentPdf(doc)
     assert.strictEqual(pdf.internal.getNumberOfPages(), 1, 'PDF must generate exactly 1 page')
 
     const rawPdfString = pdf.output()
@@ -197,10 +197,10 @@ test('Document Utility Tests - Task 3 Verification', async (t) => {
     assert.ok(arrayBuffer.byteLength > 2000, `PDF size (${arrayBuffer.byteLength} bytes) indicates valid binary content`)
   })
 
-  await t.test('D2. createDocumentPdf throws on missing name or invalid record', () => {
-    assert.throws(() => createDocumentPdf(null), /Invalid document record/)
-    assert.throws(() => createDocumentPdf({}), /Invalid document record/)
-    assert.throws(() => createDocumentPdf(undefined), /Invalid document record/)
+  await t.test('D2. createDocumentPdf throws on missing name or invalid record', async () => {
+    await assert.rejects(() => createDocumentPdf(null), /Invalid document record/)
+    await assert.rejects(() => createDocumentPdf({}), /Invalid document record/)
+    await assert.rejects(() => createDocumentPdf(undefined), /Invalid document record/)
   })
 
   // ─── E. Download Safety ────────────────────────────────────────────────────

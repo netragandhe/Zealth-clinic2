@@ -118,6 +118,14 @@ api.interceptors.response.use(
         processQueue(refreshError, null)
         isRefreshing = false
 
+        const suspendedMsg =
+          refreshError?.response?.status === 403 && refreshError?.response?.data?.code === 'CLINIC_SUSPENDED'
+            ? refreshError.response.data.message
+            : null
+        if (suspendedMsg && typeof window !== 'undefined') {
+          sessionStorage.setItem('clinic_suspended_message', suspendedMsg)
+        }
+
         // Refresh failed → clear tokens and redirect to login
         localStorage.removeItem('accessToken')
         localStorage.removeItem('token')
@@ -131,6 +139,27 @@ api.interceptors.response.use(
           window.location.href = '/login'
         }
         return Promise.reject(refreshError)
+      }
+    }
+
+    if (
+      error.response &&
+      error.response.status === 403 &&
+      error.response.data?.code === 'CLINIC_SUSPENDED'
+    ) {
+      if (typeof window !== 'undefined' && error.response.data?.message) {
+        sessionStorage.setItem('clinic_suspended_message', error.response.data.message)
+      }
+      localStorage.removeItem('accessToken')
+      localStorage.removeItem('token')
+      localStorage.removeItem('refreshToken')
+      localStorage.removeItem('userRole')
+      window.dispatchEvent(new Event('auth:logout'))
+
+      const publicPaths = ['/', '/login', '/register', '/forgot-password']
+      const currentPath = typeof window !== 'undefined' ? window.location.pathname : ''
+      if (typeof window !== 'undefined' && !publicPaths.includes(currentPath)) {
+        window.location.href = '/login'
       }
     }
 

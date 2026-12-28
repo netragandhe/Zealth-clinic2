@@ -6,6 +6,7 @@ import { CLINICAL_MEASURES_LIBRARY } from '../constants/outcomeMeasuresLibrary'
 import { calculateClinicalProgress, isLowerScoreBetter } from '../utils/clinicalOutcomeEngine'
 import {
   UserOutlined,
+  CheckCircleOutlined,
   AlertOutlined,
   TagsOutlined,
   PhoneOutlined,

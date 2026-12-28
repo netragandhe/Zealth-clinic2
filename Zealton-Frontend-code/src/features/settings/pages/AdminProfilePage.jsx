@@ -14,15 +14,20 @@ import api from '../../../api/axios'
 const { Option } = Select
 
 export default function AdminProfilePage() {
-  const navigate = useNavigate()
-  const [form] = Form.useForm()
   const store = useClinicStore()
-  const [saving, setSaving] = useState(false)
-  const [initialProfileValues, setInitialProfileValues] = useState(null)
-  
+
   if (store.userRole === 'practitioner') {
     return <PractitionerProfilePage />
   }
+
+  return <AdminProfilePageInner store={store} />
+}
+
+function AdminProfilePageInner({ store }) {
+  const navigate = useNavigate()
+  const [form] = Form.useForm()
+  const [saving, setSaving] = useState(false)
+  const [initialProfileValues, setInitialProfileValues] = useState(null)
   
   const storedRole = (store.userRole || (typeof window !== 'undefined' ? localStorage.getItem('userRole') : null) || '').toLowerCase()
   const isSalesContext = storedRole === 'sales'
