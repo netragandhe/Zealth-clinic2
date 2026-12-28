@@ -599,22 +599,23 @@ const updateClinic = async (req, res, next) => {
   }
 }
 
-// Super Admin: Delete clinic (Soft Delete / Deactivation)
+// Super Admin: Delete clinic
 const deleteClinic = async (req, res, next) => {
   try {
     const { id } = req.params
-    // Soft Delete: Update clinic status to 'Suspended' instead of destroying database records
-    const updated = await prisma.clinic.update({
-      where: { id },
-      data: { status: 'Suspended' }
-    }).catch(() => null)
+    const existing = await prisma.clinic.findUnique({ where: { id } })
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Clinic not found' })
+    }
 
-    const clinicName = updated ? updated.name : id
+    await prisma.clinic.delete({ where: { id } })
+
+    const clinicName = existing.name || id
     await prisma.auditLog.create({
       data: {
         displayId: `AUD-${Date.now().toString().slice(-6)}`,
         category: 'Permissions',
-        action: `Clinic ${clinicName} access suspended & soft-deactivated by Super Admin`,
+        action: `Clinic ${clinicName} deleted by Super Admin`,
         actor: req.user?.name || 'Super Admin',
         role: req.user?.role || 'SUPER_ADMIN',
         target: `${clinicName}`,
@@ -622,7 +623,7 @@ const deleteClinic = async (req, res, next) => {
       }
     }).catch(() => null)
 
-    res.json({ success: true, message: `Clinic ${clinicName} status set to Suspended (Soft Deactivated)` })
+    res.json({ success: true, message: `Clinic ${clinicName} deleted successfully` })
   } catch (err) {
     next(err)
   }
