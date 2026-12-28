@@ -206,7 +206,7 @@ export default function HeadAdminAISettings() {
           }>
             <div className="h-80 w-full min-w-0">
               <ResponsiveContainer width="100%" height={320} minWidth={0} initialDimension={{ width: 520, height: 320 }}>
-                <AreaChart data={aiTrendData} margin={{ top: 10, right: -10, left: -20, bottom: 0 }}>
+                <AreaChart data={aiTrendData} margin={{ top: 10, right: -10, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorRequests" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#30D2BE" stopOpacity={0.15}/>
@@ -276,8 +276,7 @@ export default function HeadAdminAISettings() {
                 { title: 'REQUESTS', dataIndex: 'requests' },
                 { title: 'SUCCESS / FAIL', render: (_, r) => <span><span className="text-emerald-600 font-bold">{r.successCount}</span> / <span className="text-rose-500 font-bold">{r.failedCount}</span></span> },
                 { title: 'TOKENS', dataIndex: 'totalTokens', render: (t) => Number(t || 0).toLocaleString() },
-              ]}
-            />
+              ]} scroll={{ x: 'max-content' }} />
           </Card>
 
           {/* Prompt Management table */}
@@ -306,8 +305,7 @@ export default function HeadAdminAISettings() {
                     </Tag>
                   )
                 }
-              ]}
-            />
+              ]} scroll={{ x: 'max-content' }} />
           </Card>
 
           {/* Recent AI Request Log */}
@@ -337,8 +335,7 @@ export default function HeadAdminAISettings() {
                     </Tag>
                   )
                 }
-              ]}
-            />
+              ]} scroll={{ x: 'max-content' }} />
           </Card>
         </div>
       )}
@@ -403,7 +400,7 @@ export default function HeadAdminAISettings() {
           }>
             <div className="h-64 w-full min-w-0">
               <ResponsiveContainer width="100%" height={256} minWidth={0} initialDimension={{ width: 520, height: 256 }}>
-                <BarChart layout="vertical" data={analyticsFeaturesData} margin={{ top: 10, right: 30, left: 100, bottom: 5 }}>
+                <BarChart layout="vertical" data={analyticsFeaturesData} margin={{ top: 10, right: 30, left: 16, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" horizontal={false} />
                   <XAxis type="number" stroke="#94A3B8" fontSize={10} tickLine={false} axisLine={false} />
                   <YAxis type="category" dataKey="name" stroke="#64748B" fontSize={10} tickLine={false} axisLine={false} />
@@ -447,8 +444,7 @@ export default function HeadAdminAISettings() {
                   )
                 },
                 { title: 'LOGGED CALLS & TOKENS', dataIndex: 'requests', render: (r) => <span className="font-bold text-slate-705 dark:text-slate-300">{r}</span> }
-              ]}
-            />
+              ]} scroll={{ x: 'max-content' }} />
           </Card>
         </div>
       )}
@@ -529,8 +525,7 @@ export default function HeadAdminAISettings() {
                     </Tag>
                   )
                 }
-              ]}
-            />
+              ]} scroll={{ x: 'max-content' }} />
           </Card>
 
           {/* Manual Override Controls */}

@@ -380,8 +380,7 @@ export default function ClinicAdminWaitlist() {
             }
             return originalElement
           }
-        }}
-      />
+        }} scroll={{ x: 'max-content' }} />
 
       {/* Add Client Waitlist Modal */}
       <Modal
@@ -399,8 +398,7 @@ export default function ClinicAdminWaitlist() {
         onCancel={() => setModalVisible(false)}
         footer={null}
         destroyOnHidden
-        width={650}
-      >
+        width={650} style={{ maxWidth: '95vw' }}>
         <Form
           layout="vertical"
           form={form}
@@ -413,7 +411,7 @@ export default function ClinicAdminWaitlist() {
           }}
           className="mt-4"
         >
-          <div className="grid grid-cols-2 gap-x-4 gap-y-0">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0">
             <Form.Item
               name="clientName"
               label={<span className="text-slate-500 font-semibold text-[11px]">Client name</span>}
@@ -454,7 +452,7 @@ export default function ClinicAdminWaitlist() {
               <DatePicker className="w-full" format="DD-MM-YYYY" placeholder="dd-mm-yyyy" />
             </Form.Item>
 
-            <div className="col-span-2">
+            <div className="sm:col-span-2">
               <Form.Item
                 name="address"
                 label={<span className="text-slate-500 font-semibold text-[11px]">Address</span>}

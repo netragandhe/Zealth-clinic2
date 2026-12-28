@@ -10,6 +10,8 @@ import {
   SyncOutlined,
   SunOutlined,
   MoonOutlined,
+  MenuOutlined,
+  CloseOutlined,
 } from '@ant-design/icons'
 import { toast } from 'react-hot-toast'
 import api from '../../api/axios'
@@ -199,6 +201,7 @@ export default function LandingPage() {
 
   // Interactive sandbox mock notes
   const [aiGenerating, setAiGenerating] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [sampleNote, setSampleNote] = useState(
     'Client presents with 3-week history of right patellar tendon tenderness post increased plyometric training. Mild swelling noted over inferior pole.'
   )
@@ -248,6 +251,7 @@ export default function LandingPage() {
       
       {/* ─── Modern Sticky Header ─── */}
       <header
+        className="px-2.5 sm:px-6"
         style={{
           position: 'fixed',
           top: 0,
@@ -258,41 +262,41 @@ export default function LandingPage() {
           backdropFilter: 'blur(16px)',
           borderBottom: `1px solid ${theme.headerBorder}`,
           transition: 'all 0.3s ease',
-          padding: '0 24px',
         }}
       >
-        <div style={{ maxWidth: 1280, margin: '0 auto', height: 72, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div className="gap-1.5 sm:gap-4" style={{ maxWidth: 1280, margin: '0 auto', height: 72, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           
           {/* Logo & Sydney Status Pill */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16, cursor: 'pointer' }} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+          <div className="shrink-0" style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
             <div style={{
-              width: 40,
-              height: 40,
-              borderRadius: 12,
+              width: 36,
+              height: 36,
+              borderRadius: 11,
               background: 'linear-gradient(135deg, #8C4BFF, #4F46E5)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               color: '#fff',
               fontWeight: 900,
-              fontSize: 18,
+              fontSize: 17,
+              flexShrink: 0,
               boxShadow: '0 4px 16px rgba(140, 75, 255, 0.45)',
             }}>
               Z
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontWeight: 800, fontSize: 18, letterSpacing: '-0.5px', color: theme.textMain }}>ZealthOS</span>
+                <span className="whitespace-nowrap" style={{ fontWeight: 800, fontSize: 17, letterSpacing: '-0.5px', color: theme.textMain }}>ZealthOS</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
+              <div className="hidden sm:flex items-center gap-1.5 mt-0.5 whitespace-nowrap">
                 <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#10B981', display: 'inline-block', boxShadow: '0 0 8px #10B981' }} />
                 <span style={{ fontSize: 11, color: theme.textMuted, fontWeight: 500 }}>Allied Health Cloud</span>
               </div>
             </div>
           </div>
 
-          {/* Navigation Links */}
-          <nav style={{ display: 'flex', alignItems: 'center', gap: 28 }} className="hidden md:flex">
+          {/* Navigation Links (Desktop >= lg only; inline display removed so hidden lg:flex works) */}
+          <nav className="hidden lg:flex items-center gap-5 xl:gap-7">
             {[
               { label: 'Interactive Sandbox', href: '#sandbox' },
               { label: 'Specialties', href: '#specialties' },
@@ -303,6 +307,7 @@ export default function LandingPage() {
               <a
                 key={item.label}
                 href={item.href}
+                className="whitespace-nowrap"
                 style={{ fontSize: 14, fontWeight: 600, color: theme.textMuted, textDecoration: 'none', transition: 'color 0.2s' }}
                 onMouseEnter={e => e.target.style.color = '#8C4BFF'}
                 onMouseLeave={e => e.target.style.color = theme.textMuted}
@@ -313,7 +318,7 @@ export default function LandingPage() {
           </nav>
 
           {/* Header Actions & Light/Dark Mode Switch */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             
             {/* Exact Light / Dark Mode Toggle Switch (Matches Dashboard & Login) */}
             <div
@@ -374,11 +379,12 @@ export default function LandingPage() {
 
             <button
               onClick={() => navigate('/login')}
+              className="hidden sm:inline-flex items-center justify-center whitespace-nowrap"
               style={{
                 background: 'transparent',
                 border: `1px solid ${darkMode ? 'rgba(255, 255, 255, 0.2)' : '#CBD5E1'}`,
                 color: theme.textMain,
-                padding: '8px 18px',
+                padding: '8px 16px',
                 borderRadius: 10,
                 fontSize: 13,
                 fontWeight: 700,
@@ -393,13 +399,12 @@ export default function LandingPage() {
 
             <button
               onClick={() => navigate('/register')}
+              className="whitespace-nowrap px-3 sm:px-5 py-2 text-xs sm:text-[13px]"
               style={{
                 background: 'linear-gradient(135deg, #8C4BFF 0%, #6366F1 100%)',
                 border: 'none',
                 color: '#FFFFFF',
-                padding: '9px 20px',
                 borderRadius: 10,
-                fontSize: 13,
                 fontWeight: 700,
                 cursor: 'pointer',
                 boxShadow: '0 4px 18px rgba(140, 75, 255, 0.4)',
@@ -414,14 +419,71 @@ export default function LandingPage() {
                 e.target.style.boxShadow = '0 4px 18px rgba(140, 75, 255, 0.4)'
               }}
             >
-              Get Started →
+              <span className="hidden sm:inline">Get Started →</span>
+              <span className="sm:hidden">Start →</span>
+            </button>
+
+            {/* Mobile Menu Toggle (< lg) */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(o => !o)}
+              aria-label="Toggle navigation menu"
+              className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border cursor-pointer"
+              style={{
+                background: 'transparent',
+                borderColor: theme.headerBorder,
+                color: theme.textMain,
+              }}
+            >
+              {mobileMenuOpen ? <CloseOutlined /> : <MenuOutlined />}
             </button>
           </div>
         </div>
+
+        {/* Mobile / Tablet Dropdown Menu */}
+        {mobileMenuOpen && (
+          <div
+            className="lg:hidden pb-4 pt-2 border-t flex flex-col gap-1"
+            style={{ borderColor: theme.headerBorder, maxWidth: 1280, margin: '0 auto' }}
+          >
+            {[
+              { label: 'Interactive Sandbox', href: '#sandbox' },
+              { label: 'Specialties', href: '#specialties' },
+              { label: 'Plans & Pricing', href: '#pricing' },
+              { label: 'ROI Calculator', href: '#calculator' },
+              { label: 'FAQ', href: '#faq' },
+            ].map(item => (
+              <a
+                key={item.label}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2.5 rounded-lg text-sm font-semibold no-underline"
+                style={{ color: theme.textMain }}
+              >
+                {item.label}
+              </a>
+            ))}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false)
+                navigate('/login')
+              }}
+              className="sm:hidden mt-1 w-full py-2.5 rounded-lg text-sm font-bold border cursor-pointer"
+              style={{
+                background: 'transparent',
+                borderColor: darkMode ? 'rgba(255, 255, 255, 0.2)' : '#CBD5E1',
+                color: theme.textMain,
+              }}
+            >
+              Sign in
+            </button>
+          </div>
+        )}
       </header>
 
       {/* ─── Hero Section with Glowing Accents ─── */}
-      <section style={{ position: 'relative', paddingTop: 140, paddingBottom: 80, paddingLeft: 24, paddingRight: 24, overflow: 'hidden' }}>
+      <section className="pt-28 sm:pt-36 pb-14 sm:pb-20 px-4 sm:px-6" style={{ position: 'relative', overflow: 'hidden' }}>
         {/* Luminous background glow */}
         <div style={{
           position: 'absolute',
@@ -592,7 +654,7 @@ export default function LandingPage() {
             </div>
 
             {/* Interactive Tab Switcher */}
-            <div style={{ display: 'flex', gap: 6, background: darkMode ? 'rgba(255,255,255,0.05)' : '#E2E8F0', padding: 4, borderRadius: 12 }}>
+            <div className="flex flex-wrap gap-1.5 max-w-full" style={{ background: darkMode ? 'rgba(255,255,255,0.05)' : '#E2E8F0', padding: 4, borderRadius: 12 }}>
               {[
                 { id: 'calendar', label: '📅 Smart Scheduling' },
                 { id: 'scribe', label: '🤖 AI Clinical Scribe' },
@@ -621,17 +683,17 @@ export default function LandingPage() {
           </div>
 
           {/* Sandbox Body Content */}
-          <div style={{ padding: 28, minHeight: 380 }}>
+          <div className="p-4 sm:p-7" style={{ minHeight: 380 }}>
             
             {/* TAB 1: Smart Scheduling */}
             {activeSandboxTab === 'calendar' && (
               <div style={{ animation: 'fadeIn 0.3s ease' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
-                  <div>
+                  <div className="min-w-0">
                     <h3 style={{ fontSize: 18, fontWeight: 800, margin: 0, color: theme.textMain }}>Today's Clinical Roster — Sydney Main Branch</h3>
                     <p style={{ fontSize: 13, color: theme.textMuted, margin: '4px 0 0' }}>Click an appointment slot to view live clinical actions</p>
                   </div>
-                  <div style={{ display: 'flex', gap: 8 }}>
+                  <div className="flex flex-wrap gap-2">
                     <span style={{ fontSize: 12, padding: '4px 10px', borderRadius: 8, background: 'rgba(16,185,129,0.15)', color: '#059669', fontWeight: 700, border: '1px solid rgba(16,185,129,0.3)' }}>
                       ● 3 Clinicians Online
                     </span>
@@ -644,7 +706,7 @@ export default function LandingPage() {
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 16 }}>
                   {[
                     { time: '09:00 AM - 09:45 AM', client: 'Marcus Brody', type: 'Initial Physio Assessment', status: 'Arrived / In Room 2', badgeColor: '#10B981', notes: 'NDIS Plan #43092281 • Plan Managed' },
                     { time: '10:00 AM - 10:45 AM', client: 'Elena Rostova', type: 'Clinical Pilates & Rehab', status: 'In Session', badgeColor: '#3B82F6', notes: 'Medicare EPC Item 10960 (Session 3/5)' },
@@ -718,8 +780,8 @@ export default function LandingPage() {
                   </button>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: 20 }}>
-                  <div style={{ background: theme.subPanelBg, padding: 16, borderRadius: 14, border: `1px solid ${theme.subPanelBorder}` }}>
+                <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-5">
+                  <div className="min-w-0" style={{ background: theme.subPanelBg, padding: 16, borderRadius: 14, border: `1px solid ${theme.subPanelBorder}` }}>
                     <span style={{ fontSize: 11, fontWeight: 700, color: theme.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 }}>Simulated Audio Dictation</span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '12px 0' }}>
                       <span style={{ width: 10, height: 10, borderRadius: '50%', background: '#EF4444', animation: 'pulse 1.5s infinite' }} />
@@ -746,7 +808,7 @@ export default function LandingPage() {
             {/* TAB 3: NDIS & Medicare */}
             {activeSandboxTab === 'billing' && (
               <div style={{ animation: 'fadeIn 0.3s ease' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
                   <div>
                     <h3 style={{ fontSize: 18, fontWeight: 800, margin: 0, color: theme.textMain }}>Instant Claiming — NDIS Bulk & Medicare PRODA</h3>
                     <p style={{ fontSize: 13, color: theme.textMuted, margin: '4px 0 0' }}>Automatic item code reconciliation with 99.8% first-pass claim acceptance</p>
@@ -759,7 +821,7 @@ export default function LandingPage() {
                   </button>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 16 }}>
                   <div style={{ background: theme.subPanelBg, padding: 16, borderRadius: 14, border: `1px solid ${theme.subPanelBorder}` }}>
                     <span style={{ fontSize: 11, fontWeight: 700, color: '#0284C7' }}>NDIS PARTICIPANT</span>
                     <h4 style={{ fontSize: 16, fontWeight: 800, color: theme.textMain, margin: '6px 0 2px' }}>Sarah Jenkins (#43019283)</h4>
@@ -814,7 +876,7 @@ export default function LandingPage() {
             {/* TAB 4: Practice Health Analytics */}
             {activeSandboxTab === 'analytics' && (
               <div style={{ animation: 'fadeIn 0.3s ease' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
                   <div>
                     <h3 style={{ fontSize: 18, fontWeight: 800, margin: 0, color: theme.textMain }}>Executive Clinic Health Scorecard</h3>
                     <p style={{ fontSize: 13, color: theme.textMuted, margin: '4px 0 0' }}>Real-time revenue, clinician utilization, and cancellation defense</p>
@@ -822,7 +884,7 @@ export default function LandingPage() {
                   <Tag color="purple" style={{ fontSize: 12, padding: '4px 10px' }}>Updated 2 mins ago</Tag>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 16 }}>
                   {[
                     { label: 'Monthly Billed Revenue', value: '$48,240', sub: '+14.2% vs last month', color: '#10B981' },
                     { label: 'Clinician Utilization', value: '88.6%', sub: 'Target: 85%+', color: '#0284C7' },
@@ -889,18 +951,13 @@ export default function LandingPage() {
         </div>
 
         {/* Active Specialty Detail Showcase Card */}
-        <div style={{
+        <div className="p-5 sm:p-9 grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-6 lg:gap-8 items-center" style={{
           background: theme.cardBg,
           border: `1px solid ${theme.cardBorder}`,
           borderRadius: 24,
-          padding: 36,
-          display: 'grid',
-          gridTemplateColumns: '1.2fr 1fr',
-          gap: 32,
-          alignItems: 'center',
           boxShadow: theme.cardShadow,
         }}>
-          <div>
+          <div className="min-w-0">
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 999, background: 'rgba(140, 75, 255, 0.15)', border: '1px solid rgba(140, 75, 255, 0.35)', color: '#8C4BFF', fontSize: 12, fontWeight: 800, marginBottom: 16 }}>
               <span>{activeSpecialty.icon}</span>
               <span>{activeSpecialty.badge}</span>
@@ -951,7 +1008,7 @@ export default function LandingPage() {
             </h4>
             <div style={{ background: theme.codeBlockBg, padding: 12, borderRadius: 8, marginBottom: 16, border: `1px solid ${theme.cardBorder}` }}>
               <span style={{ fontSize: 11, color: theme.textMuted, display: 'block', marginBottom: 4 }}>Standard Item & Billing Codes</span>
-              <code style={{ fontSize: 12, color: '#0284C7', fontFamily: 'monospace' }}>
+              <code className="break-words block" style={{ fontSize: 12, color: '#0284C7', fontFamily: 'monospace' }}>
                 {activeSpecialty.sampleCode}
               </code>
             </div>
@@ -1028,7 +1085,7 @@ export default function LandingPage() {
             <p style={{ fontSize: 15 }}>Loading plans from Super Admin...</p>
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 24 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 24 }}>
             {plans.map((plan, index) => {
               const features = getPlanFeatures(plan)
               const isPopular = index === 1 || plan.name.toLowerCase().includes('pro') || plan.name.toLowerCase().includes('clinic')
@@ -1067,21 +1124,21 @@ export default function LandingPage() {
                 >
                   {/* Popular Badge */}
                   {isPopular && (
-                    <div style={{
+                    <div className="whitespace-nowrap" style={{
                       position: 'absolute',
                       top: -14,
                       left: '50%',
                       transform: 'translateX(-50%)',
                       background: 'linear-gradient(135deg, #8C4BFF, #EC4899)',
                       color: '#FFFFFF',
-                      fontSize: 11,
+                      fontSize: 10,
                       fontWeight: 800,
-                      padding: '4px 14px',
+                      padding: '4px 12px',
                       borderRadius: 999,
-                      letterSpacing: 0.5,
+                      letterSpacing: 0.4,
                       boxShadow: '0 4px 14px rgba(140, 75, 255, 0.4)',
                     }}>
-                      MOST POPULAR FOR ALLIED HEALTH
+                      MOST POPULAR
                     </div>
                   )}
 
@@ -1172,12 +1229,11 @@ export default function LandingPage() {
       </section>
 
       {/* ─── SECTION: Interactive Practice ROI & Savings Calculator ─── */}
-      <section id="calculator" style={{ padding: '60px 24px', maxWidth: 1200, margin: '0 auto' }}>
-        <div style={{
+      <section id="calculator" className="py-12 sm:py-16 px-4 sm:px-6" style={{ maxWidth: 1200, margin: '0 auto' }}>
+        <div className="p-5 sm:p-9 lg:p-10" style={{
           background: theme.cardBg,
           border: `1px solid ${theme.cardBorder}`,
           borderRadius: 24,
-          padding: '40px 36px',
           boxShadow: theme.cardShadow,
         }}>
           <div style={{ textAlign: 'center', marginBottom: 36 }}>
@@ -1194,7 +1250,7 @@ export default function LandingPage() {
 
           {/* Slider Row */}
           <div style={{ maxWidth: 650, margin: '0 auto 36px', textAlign: 'center' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
               <span style={{ fontSize: 14, fontWeight: 700, color: theme.textMain }}>Active Treating Clinicians:</span>
               <span style={{ fontSize: 24, fontWeight: 900, color: '#8C4BFF' }}>{practitionerCount} Clinicians</span>
             </div>
@@ -1213,16 +1269,16 @@ export default function LandingPage() {
                 accentColor: '#8C4BFF',
               }}
             />
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: theme.textMuted, marginTop: 6 }}>
-              <span>Solo Clinician (1)</span>
-              <span>Small Practice (5)</span>
-              <span>Medium Clinic (10)</span>
+            <div className="flex justify-between gap-2 text-[11px] mt-1.5" style={{ color: theme.textMuted }}>
+              <span>Solo (1)</span>
+              <span className="hidden sm:inline">Small Practice (5)</span>
+              <span className="hidden sm:inline">Medium Clinic (10)</span>
               <span>Large Network (25)</span>
             </div>
           </div>
 
           {/* Calculated Output Metric Cards */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 20 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: 20 }}>
             <div style={{ background: theme.subPanelBg, border: `1px solid ${theme.subPanelBorder}`, borderRadius: 16, padding: 22, textAlign: 'center' }}>
               <span style={{ fontSize: 12, color: theme.textMuted, fontWeight: 600 }}>Clinical Notes Time Saved</span>
               <h3 style={{ fontSize: 32, fontWeight: 900, color: '#8C4BFF', margin: '8px 0 4px' }}>~{hoursSavedPerWeek} hrs/wk</h3>
@@ -1294,13 +1350,13 @@ export default function LandingPage() {
       {/* ─── Footer ─── */}
       <footer style={{ background: theme.footerBg, borderTop: `1px solid ${theme.footerBorder}`, padding: '50px 24px 30px', color: theme.textMuted, fontSize: 13, transition: 'all 0.3s ease' }}>
         <div style={{ maxWidth: 1240, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 20 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div className="flex flex-wrap items-center gap-3">
             <div style={{ width: 30, height: 30, borderRadius: 8, background: 'linear-gradient(135deg, #8C4BFF, #4F46E5)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: 14 }}>Z</div>
             <span style={{ fontWeight: 800, fontSize: 16, color: theme.textMain }}>ZealthOS</span>
             <span style={{ color: theme.textMuted }}>• Allied Health Practice Management</span>
           </div>
 
-          <div style={{ display: 'flex', gap: 24, fontSize: 13 }}>
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6" style={{ fontSize: 13 }}>
             <a href="/login" style={{ color: theme.textMuted, textDecoration: 'none' }}>Sign In</a>
             <a href="/register" style={{ color: theme.textMuted, textDecoration: 'none' }}>Register Clinic</a>
             <span style={{ color: theme.cardBorder }}>|</span>

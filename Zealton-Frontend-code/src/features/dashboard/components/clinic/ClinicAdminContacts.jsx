@@ -174,23 +174,23 @@ export default function ClinicAdminContacts() {
                 className="flex flex-col md:grid border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:bg-slate-800/60 dark:hover:bg-slate-800/30 transition-colors cursor-pointer group py-2 md:py-0"
                 style={{ gridTemplateColumns: '2fr 1.5fr 1.5fr 2fr 1.5fr', alignItems: 'stretch' }}
               >
-                <span className="text-sm font-semibold text-slate-800 dark:text-slate-200 group-hover:text-[#8C4BFF] transition-colors bg-slate-50/50 md:bg-slate-50 dark:bg-slate-800/50 md:dark:bg-slate-800 py-3 md:py-4 px-4 md:px-6 md:border-r border-slate-100/50 dark:border-slate-800/30 flex items-center justify-between">
+                <span className="text-sm font-semibold text-slate-800 dark:text-slate-200 group-hover:text-[#8C4BFF] transition-colors bg-slate-50/50 md:bg-slate-50 dark:bg-slate-800/50 md:dark:bg-slate-800 py-3 md:py-4 px-4 md:px-6 md:border-r border-slate-100/50 dark:border-slate-800/30 flex flex-wrap items-center justify-between gap-2">
                   <span className="md:hidden font-bold text-xs text-slate-400 uppercase tracking-wider">Name</span>
                   {contact.name}
                 </span>
-                <span className="text-sm text-slate-600 dark:text-slate-400 py-1.5 md:py-4 px-4 flex items-center justify-between">
+                <span className="text-sm text-slate-600 dark:text-slate-400 py-1.5 md:py-4 px-4 flex flex-wrap items-center justify-between gap-2">
                   <span className="md:hidden font-bold text-[10px] text-slate-400 uppercase tracking-wider">Type</span>
                   <Tag color="purple" className="border-none font-bold text-[10px] rounded-md m-0 uppercase tracking-wider">{contact.type || 'General'}</Tag>
                 </span>
-                <span className="text-sm text-slate-600 dark:text-slate-400 py-1.5 md:py-4 px-4 flex items-center justify-between">
+                <span className="text-sm text-slate-600 dark:text-slate-400 py-1.5 md:py-4 px-4 flex flex-wrap items-center justify-between gap-2">
                   <span className="md:hidden font-bold text-[10px] text-slate-400 uppercase tracking-wider">Contact</span>
                   {contact.mobileNumber || '—'}
                 </span>
-                <span className="text-sm text-slate-500 dark:text-slate-500 py-1.5 md:py-4 px-4 flex items-center justify-between truncate">
+                <span className="text-sm text-slate-500 dark:text-slate-500 py-1.5 md:py-4 px-4 flex flex-wrap items-center justify-between gap-2 truncate">
                   <span className="md:hidden font-bold text-[10px] text-slate-400 uppercase tracking-wider">Email</span>
                   <span className="truncate">{contact.email || '—'}</span>
                 </span>
-                <span className="text-sm text-slate-600 dark:text-slate-400 py-1.5 md:py-4 px-4 flex items-center justify-between">
+                <span className="text-sm text-slate-600 dark:text-slate-400 py-1.5 md:py-4 px-4 flex flex-wrap items-center justify-between gap-2">
                   <span className="md:hidden font-bold text-[10px] text-slate-400 uppercase tracking-wider">Company</span>
                   {contact.company || '—'}
                 </span>
@@ -207,7 +207,7 @@ export default function ClinicAdminContacts() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="px-6 py-4 flex items-center justify-between border-t border-slate-100 dark:border-slate-800">
+          <div className="px-6 py-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800">
             <span className="text-xs text-slate-400 dark:text-slate-500 font-medium">
               Showing {(page - 1) * PAGE_SIZE + 1}-{Math.min(page * PAGE_SIZE, filtered.length)} out of {filtered.length}
             </span>
@@ -247,8 +247,7 @@ export default function ClinicAdminContacts() {
         onCancel={() => { setIsAddModalOpen(false); form.resetFields() }}
         footer={null}
         destroyOnHidden
-        className="documents-modal"
-      >
+        className="documents-modal" style={{ maxWidth: '95vw' }}>
         <Form form={form} layout="vertical" onFinish={handleAddSubmit} className="mt-4">
           <Form.Item
             name="name"
@@ -258,7 +257,7 @@ export default function ClinicAdminContacts() {
             <Input className="rounded-xl h-10 border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white" placeholder="e.g. John Doe" />
           </Form.Item>
           
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Form.Item
               name="type"
               label={<span className="text-slate-500 font-bold text-[11px] uppercase tracking-wider">Type *</span>}
@@ -279,7 +278,7 @@ export default function ClinicAdminContacts() {
             </Form.Item>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Form.Item
               name="email"
               label={<span className="text-slate-500 font-bold text-[11px] uppercase tracking-wider">Email</span>}

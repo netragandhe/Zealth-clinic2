@@ -17,7 +17,8 @@ import {
   RollbackOutlined,
   DeleteOutlined,
   ClockCircleOutlined,
-  StopOutlined
+  StopOutlined,
+  ArrowLeftOutlined
 } from '@ant-design/icons'
 import { toast } from 'react-hot-toast'
 import api from '../../../api/axios'
@@ -36,6 +37,7 @@ export default function UniversalLiveChat({ isDrawer = false, defaultContactId =
   const [typingUser, setTypingUser] = useState('')
   const [attachments, setAttachments] = useState([])
   const [pendingSend, setPendingSend] = useState(null) // { id, text, attachments, targetContact, secondsLeft }
+  const [mobileShowChat, setMobileShowChat] = useState(false)
 
   const { socket } = useSocket() || {}
   const messagesEndRef = useRef(null)
@@ -435,25 +437,25 @@ export default function UniversalLiveChat({ isDrawer = false, defaultContactId =
       ]
 
   return (
-    <div className={`w-full flex flex-col ${isDrawer ? 'h-[85vh]' : 'h-full'} rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-xl transition-all`}>
+    <div className={`w-full flex flex-col h-full ${isDrawer ? 'rounded-none border-0' : 'rounded-2xl border border-slate-100 dark:border-slate-800 shadow-xl'} overflow-hidden bg-white dark:bg-slate-900 transition-all`}>
       
       {/* Top Banner */}
-      <div className="px-6 py-3 bg-gradient-to-r from-[#0E1B33] via-[#1E293B] to-[#8C4BFF] flex items-center justify-between text-white flex-shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center text-emerald-400 font-bold">
+      <div className="px-3 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-[#0E1B33] via-[#1E293B] to-[#8C4BFF] flex items-center justify-between gap-2 text-white flex-shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center text-emerald-400 font-bold shrink-0">
             <ThunderboltFilled />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-extrabold text-sm tracking-tight">ZealthOS Real-Time Live Chat</span>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-500/30 flex items-center gap-1">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <span className="font-extrabold text-xs sm:text-sm tracking-tight truncate">ZealthOS Real-Time Live Chat</span>
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-500/30 flex items-center gap-1 shrink-0 whitespace-nowrap">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> WebSocket Live
               </span>
             </div>
-            <span className="text-[11px] text-slate-300 font-medium">Instant end-to-end encrypted direct messaging across care teams & clinics</span>
+            <span className="hidden sm:block text-[11px] text-slate-300 font-medium truncate">Instant end-to-end encrypted direct messaging across care teams & clinics</span>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <Tooltip title="Refresh Contacts">
             <Button
               type="text"
@@ -470,7 +472,7 @@ export default function UniversalLiveChat({ isDrawer = false, defaultContactId =
       <div className="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0">
         
         {/* Left Column: Contact Sidebar */}
-        <div className="w-full md:w-80 lg:w-88 border-r border-slate-100 dark:border-slate-800 flex flex-col bg-slate-50/50 dark:bg-slate-950/40 flex-shrink-0 min-h-0 h-full overflow-hidden">
+        <div className={`${mobileShowChat ? 'hidden md:flex' : 'flex'} w-full ${isDrawer ? 'md:w-64' : 'md:w-64 lg:w-72'} border-r border-slate-100 dark:border-slate-800 flex-col bg-slate-50/50 dark:bg-slate-950/40 flex-shrink-0 min-h-0 flex-1 md:flex-none md:h-full overflow-hidden`}>
           
           {/* Search & Filter Bar */}
           <div className="p-3.5 border-b border-slate-100 dark:border-slate-800 space-y-2 flex-shrink-0">
@@ -483,7 +485,7 @@ export default function UniversalLiveChat({ isDrawer = false, defaultContactId =
               allowClear
             />
             {/* Quick role filter pills */}
-            <div className="flex items-center gap-1 overflow-x-auto pb-1 scrollbar-none text-[10px]">
+            <div className="flex items-center gap-1 overflow-x-auto pb-1 no-scrollbar text-[10px]">
               {roleFilterTabs.map(({ key, label }) => (
                 <button
                   key={key}
@@ -513,7 +515,10 @@ export default function UniversalLiveChat({ isDrawer = false, defaultContactId =
                 return (
                   <div
                     key={c.id}
-                    onClick={() => setActiveContact(c)}
+                    onClick={() => {
+                      setActiveContact(c)
+                      setMobileShowChat(true)
+                    }}
                     className={`p-3.5 cursor-pointer transition-all flex items-center justify-between gap-3 ${
                       isSelected
                         ? 'bg-[#8C4BFF]/10 dark:bg-[#8C4BFF]/20 border-l-4 border-[#8C4BFF]'
@@ -567,27 +572,35 @@ export default function UniversalLiveChat({ isDrawer = false, defaultContactId =
         </div>
 
         {/* Right Column: Active Conversation Feed */}
-        <div className="flex-1 flex flex-col justify-between bg-white dark:bg-slate-900 min-w-0 min-h-0 h-full overflow-hidden">
+        <div className={`${mobileShowChat ? 'flex' : 'hidden md:flex'} flex-1 flex-col justify-between bg-white dark:bg-slate-900 min-w-0 min-h-0 h-full overflow-hidden`}>
           {activeContact ? (
             <>
               {/* Chat Header */}
-              <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/40 dark:bg-slate-950/20 flex-shrink-0">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="relative">
+              <div className="px-3 sm:px-5 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/40 dark:bg-slate-950/20 flex-shrink-0">
+                <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => setMobileShowChat(false)}
+                    aria-label="Back to contacts"
+                    className="md:hidden w-8 h-8 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-none cursor-pointer shrink-0"
+                  >
+                    <ArrowLeftOutlined style={{ fontSize: 13 }} />
+                  </button>
+                  <div className="relative shrink-0">
                     <Avatar src={activeContact.avatar || null} size={40} className="border border-slate-200 dark:border-slate-700" />
                     {activeContact.online && (
                       <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border border-white dark:border-slate-900" />
                     )}
                   </div>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                       <span className="font-extrabold text-sm text-slate-800 dark:text-white truncate">{activeContact.name}</span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold" style={{ backgroundColor: `${activeContact.badgeColor || '#8C4BFF'}15`, color: activeContact.badgeColor || '#8C4BFF' }}>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap" style={{ backgroundColor: `${activeContact.badgeColor || '#8C4BFF'}15`, color: activeContact.badgeColor || '#8C4BFF' }}>
                         {activeContact.role}
                       </span>
                     </div>
-                    <span className="text-[10px] text-slate-400 font-medium flex items-center gap-1.5 mt-0.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" /> Active in room • {activeContact.clinicName || 'ZealthOS Platform'}
+                    <span className="text-[10px] text-slate-400 font-medium flex items-center gap-1.5 mt-0.5 truncate">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block shrink-0" /> Active in room • {activeContact.clinicName || 'ZealthOS Platform'}
                     </span>
                   </div>
                 </div>
@@ -634,7 +647,7 @@ export default function UniversalLiveChat({ isDrawer = false, defaultContactId =
                               </div>
                             )}
 
-                            <p className="m-0 text-sm whitespace-pre-wrap font-normal" style={{ color: isSelf ? '#ffffff' : undefined }}>
+                            <p className="m-0 text-sm whitespace-pre-wrap break-words font-normal" style={{ color: isSelf ? '#ffffff' : undefined }}>
                               {m.text}
                             </p>
 
@@ -683,10 +696,10 @@ export default function UniversalLiveChat({ isDrawer = false, defaultContactId =
               </div>
 
               {/* Message Composer Footer */}
-              <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2 flex-shrink-0">
+              <div className="p-2.5 sm:p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2 flex-shrink-0">
                 {/* Active Undo Send Cancellation Window Bar */}
                 {pendingSend && (
-                  <div className="flex items-center justify-between gap-3 p-2.5 px-3.5 rounded-xl bg-gradient-to-r from-amber-500/15 via-purple-500/15 to-amber-500/15 border border-amber-400/40 text-xs font-semibold shadow-sm mb-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500/15 via-purple-500/15 to-amber-500/15 border border-amber-400/40 text-xs font-semibold shadow-sm mb-2">
                     <div className="flex items-center gap-2 min-w-0 flex-1">
                       <ClockCircleOutlined className="text-amber-500 animate-spin text-sm" />
                       <span className="text-slate-700 dark:text-slate-200">
@@ -762,9 +775,9 @@ export default function UniversalLiveChat({ isDrawer = false, defaultContactId =
                     icon={<SendOutlined />}
                     onClick={handleSend}
                     style={{ backgroundColor: '#8C4BFF', borderColor: '#8C4BFF' }}
-                    className="rounded-xl h-11 px-5 flex items-center justify-center text-white font-bold shadow-md hover:shadow-lg transition-all"
+                    className="rounded-xl h-11 px-3 sm:px-5 flex items-center justify-center text-white font-bold shadow-md hover:shadow-lg transition-all shrink-0"
                   >
-                    Send
+                    <span className="hidden sm:inline">Send</span>
                   </Button>
                 </div>
               </div>

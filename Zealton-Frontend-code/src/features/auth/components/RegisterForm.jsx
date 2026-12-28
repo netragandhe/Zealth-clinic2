@@ -177,7 +177,7 @@ export default function RegisterForm() {
   }
 
   return (
-    <div className="w-full max-w-md bg-transparent px-4">
+    <div className="w-full max-w-md bg-transparent px-1 sm:px-4">
       <div className="mb-4 text-center">
         <h3 className="text-xl font-extrabold text-slate-800 dark:text-white tracking-tight">Create Account</h3>
         <p className="text-slate-500 dark:text-slate-300 text-xs mt-0.5">Set up your clinic workspace in minutes</p>
@@ -185,7 +185,7 @@ export default function RegisterForm() {
 
       {selectedPlan && (
         <div className="mb-3.5 px-3.5 py-2 rounded-xl bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-800 text-xs font-semibold text-violet-700 dark:text-violet-300 shadow-sm space-y-1">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span>✨ Selected Plan: <strong className="capitalize">{selectedPlan}</strong> ({selectedCycle})</span>
             <button
               type="button"

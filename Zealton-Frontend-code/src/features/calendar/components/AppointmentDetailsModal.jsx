@@ -434,24 +434,27 @@ export default function AppointmentDetailsModal({ open, onCancel, appointment, o
         onCancel={onCancel}
         footer={null}
         width={650}
+        centered
+        style={{ maxWidth: '95vw' }}
         destroyOnHidden
         className="documents-modal"
       >
+        <div className="max-h-[75vh] md:max-h-[80vh] overflow-y-auto pr-1 sm:pr-2">
         {isRescheduling ? (
           <Form form={form} layout="vertical" onFinish={handleRescheduleSubmit} className="mt-4 space-y-4">
             <Form.Item name="date" label="New Date" rules={[{ required: true }]}><DatePicker className="w-full rounded-xl h-10" format="DD/MM/YYYY" /></Form.Item>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item name="time" label="New Start Time" rules={[{ required: true }]}><TimePicker className="w-full rounded-xl h-10" format="HH:mm" minuteStep={15} /></Form.Item>
               <Form.Item name="endTime" label="New End Time" rules={[{ required: true }]}><TimePicker className="w-full rounded-xl h-10" format="HH:mm" minuteStep={15} /></Form.Item>
             </div>
-            <div className="flex justify-end gap-2 mt-6">
+            <div className="flex flex-wrap justify-end gap-2 mt-6">
               <Button onClick={() => setIsRescheduling(false)} className="rounded-xl">Cancel</Button>
               <Button type="primary" htmlType="submit" style={{ backgroundColor: '#0E1B33', color: 'white', border: 'none' }} className="rounded-xl font-bold">Reschedule</Button>
             </div>
           </Form>
         ) : isEditing ? (
           <Form form={form} layout="vertical" onFinish={handleEditSubmit} className="mt-4 space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item name="patientId" label="Client" rules={[{ required: true }]} className="mb-0">
                 <Select className="w-full rounded-xl h-10 flex items-center">
                   {store.patients.map(p => (
@@ -510,13 +513,13 @@ export default function AppointmentDetailsModal({ open, onCancel, appointment, o
               </Form.Item>
             </div>
 
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <Form.Item name="date" label="Date" rules={[{ required: true }]} className="mb-0"><DatePicker className="w-full rounded-xl h-10" format="DD/MM/YYYY" /></Form.Item>
               <Form.Item name="time" label="Start Time" rules={[{ required: true }]} className="mb-0"><TimePicker className="w-full rounded-xl h-10" format="HH:mm" minuteStep={15} /></Form.Item>
               <Form.Item name="endTime" label="End Time" rules={[{ required: true }]} className="mb-0"><TimePicker className="w-full rounded-xl h-10" format="HH:mm" minuteStep={15} /></Form.Item>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item name="location" label="Location / Branch" className="mb-0">
                 <Select showSearch allowClear placeholder="Select branch / location" className="w-full rounded-xl h-10 flex items-center" optionFilterProp="children">
                   {(store.branches || []).filter(b => b.isActive !== false).map(b => (
@@ -542,7 +545,7 @@ export default function AppointmentDetailsModal({ open, onCancel, appointment, o
               </Form.Item>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item 
                 name="diagnosis" 
                 label={<span className="text-slate-700 dark:text-slate-200 text-xs font-semibold">Diagnosis</span>} 
@@ -687,11 +690,11 @@ export default function AppointmentDetailsModal({ open, onCancel, appointment, o
                   <Form.Item noStyle shouldUpdate={(prev, curr) => prev.providerTravel !== curr.providerTravel}>
                     {({ getFieldValue }) => getFieldValue('providerTravel') ? (
                       <>
-                        <Form.Item name="providerTravelDesc" label={<span className="text-red-500 font-bold text-xs">Description *</span>} className="mb-0 flex-1" labelCol={{ span: 6 }}>
+                        <Form.Item name="providerTravelDesc" label={<span className="text-red-500 font-bold text-xs">Description *</span>} className="mb-0 flex-1" labelCol={{ xs: { span: 24 }, sm: { span: 6 } }}>
                           <Input placeholder="Provider Travel - Travel to participant location" className="rounded-lg h-9" />
                         </Form.Item>
                         
-                        <Form.Item name="providerTravelPricing" label={<span className="text-red-500 font-bold text-xs">Pricing *</span>} className="mb-0 flex-1" labelCol={{ span: 6 }}>
+                        <Form.Item name="providerTravelPricing" label={<span className="text-red-500 font-bold text-xs">Pricing *</span>} className="mb-0 flex-1" labelCol={{ xs: { span: 24 }, sm: { span: 6 } }}>
                           <div className="flex items-center gap-2">
                             <Input 
                               type="number"
@@ -707,20 +710,20 @@ export default function AppointmentDetailsModal({ open, onCancel, appointment, o
                           </div>
                         </Form.Item>
                         
-                        <Form.Item name="providerTravelAddress" label={<span className="text-slate-700 font-bold text-xs">Address :</span>} className="mb-0 flex-1" labelCol={{ span: 6 }}>
+                        <Form.Item name="providerTravelAddress" label={<span className="text-slate-700 font-bold text-xs">Address :</span>} className="mb-0 flex-1" labelCol={{ xs: { span: 24 }, sm: { span: 6 } }}>
                           <Input placeholder="Search an address" className="rounded-lg h-9" />
                         </Form.Item>
                       
                       <div className="border-t border-[#8C4BFF]/20 pt-4">
                         <h5 className="font-extrabold text-sm mb-3">Travel to the client</h5>
-                        <Form.Item name="travelToMins" label={<span className="text-red-500 font-bold text-xs">Minutes *</span>} className="mb-0" labelCol={{ span: 6 }}>
+                        <Form.Item name="travelToMins" label={<span className="text-red-500 font-bold text-xs">Minutes *</span>} className="mb-0" labelCol={{ xs: { span: 24 }, sm: { span: 6 } }}>
                           <Input placeholder="30" className="rounded-lg h-9 w-24" />
                         </Form.Item>
                       </div>
                       
                       <div className="border-t border-[#8C4BFF]/20 pt-4">
                         <h5 className="font-extrabold text-sm mb-3">Travel back from the client</h5>
-                        <Form.Item name="travelBackMins" label={<span className="text-red-500 font-bold text-xs">Minutes *</span>} className="mb-0" labelCol={{ span: 6 }}>
+                        <Form.Item name="travelBackMins" label={<span className="text-red-500 font-bold text-xs">Minutes *</span>} className="mb-0" labelCol={{ xs: { span: 24 }, sm: { span: 6 } }}>
                           <Input placeholder="0" className="rounded-lg h-9 w-24" />
                         </Form.Item>
                       </div>
@@ -756,15 +759,15 @@ export default function AppointmentDetailsModal({ open, onCancel, appointment, o
                       <>
                         <div className="flex flex-col gap-3">
                     <div className="bg-slate-50/50 dark:bg-slate-800/30 p-4 rounded-xl border border-slate-100 dark:border-slate-700 flex flex-col gap-3">
-                      <Form.Item name="nonLabourDesc" label={<span className="text-red-500 font-bold text-xs">Description *</span>} className="mb-0" labelCol={{ span: 6 }}>
+                      <Form.Item name="nonLabourDesc" label={<span className="text-red-500 font-bold text-xs">Description *</span>} className="mb-0" labelCol={{ xs: { span: 24 }, sm: { span: 6 } }}>
                         <Input placeholder="Provider Travel - Non-Labour Costs (Kilometres / Tolls)" className="rounded-lg h-9" />
                       </Form.Item>
                       
-                      <Form.Item name="nonLabourQty" label={<span className="text-red-500 font-bold text-xs">Quantity *</span>} className="mb-0" labelCol={{ span: 6 }}>
+                      <Form.Item name="nonLabourQty" label={<span className="text-red-500 font-bold text-xs">Quantity *</span>} className="mb-0" labelCol={{ xs: { span: 24 }, sm: { span: 6 } }}>
                         <Input placeholder="28" className="rounded-lg h-9 w-24" />
                       </Form.Item>
                       
-                      <Form.Item name="nonLabourPricing" label={<span className="text-red-500 font-bold text-xs">Pricing *</span>} className="mb-0" labelCol={{ span: 6 }}>
+                      <Form.Item name="nonLabourPricing" label={<span className="text-red-500 font-bold text-xs">Pricing *</span>} className="mb-0" labelCol={{ xs: { span: 24 }, sm: { span: 6 } }}>
                         <div className="flex items-center gap-2">
                           <Input 
                             type="number"
@@ -795,15 +798,15 @@ export default function AppointmentDetailsModal({ open, onCancel, appointment, o
                             Remove
                           </Button>
                         </div>
-                        <Form.Item name={['extraNonLabourDesc', item.id]} label={<span className="text-red-500 font-bold text-xs">Description *</span>} className="mb-0" labelCol={{ span: 6 }}>
+                        <Form.Item name={['extraNonLabourDesc', item.id]} label={<span className="text-red-500 font-bold text-xs">Description *</span>} className="mb-0" labelCol={{ xs: { span: 24 }, sm: { span: 6 } }}>
                           <Input placeholder="Provider Travel - Non-Labour Costs (Kilometres / Tolls)" className="rounded-lg h-9" />
                         </Form.Item>
                         
-                        <Form.Item name={['extraNonLabourQty', item.id]} label={<span className="text-red-500 font-bold text-xs">Quantity *</span>} className="mb-0" labelCol={{ span: 6 }}>
+                        <Form.Item name={['extraNonLabourQty', item.id]} label={<span className="text-red-500 font-bold text-xs">Quantity *</span>} className="mb-0" labelCol={{ xs: { span: 24 }, sm: { span: 6 } }}>
                           <Input placeholder="1" className="rounded-lg h-9 w-24" />
                         </Form.Item>
                         
-                        <Form.Item name={['extraNonLabourPricing', item.id]} label={<span className="text-red-500 font-bold text-xs">Pricing *</span>} className="mb-0" labelCol={{ span: 6 }}>
+                        <Form.Item name={['extraNonLabourPricing', item.id]} label={<span className="text-red-500 font-bold text-xs">Pricing *</span>} className="mb-0" labelCol={{ xs: { span: 24 }, sm: { span: 6 } }}>
                           <div className="flex items-center gap-2">
                             <Input 
                               type="number"
@@ -841,7 +844,7 @@ export default function AppointmentDetailsModal({ open, onCancel, appointment, o
                           }
                         })
                       }}
-                      className="w-64 h-9 flex items-center justify-center text-slate-500 font-semibold border-slate-300 hover:border-[#8C4BFF] hover:text-[#8C4BFF]"
+                      className="w-full sm:w-64 h-9 flex items-center justify-center text-slate-500 font-semibold border-slate-300 hover:border-[#8C4BFF] hover:text-[#8C4BFF]"
                     >
                       + Provider Travel - Non-Labour Costs
                     </Button>
@@ -861,9 +864,9 @@ export default function AppointmentDetailsModal({ open, onCancel, appointment, o
                 </div>
                 <Form.Item noStyle shouldUpdate={(prev, curr) => prev.isRepeatEnabled !== curr.isRepeatEnabled}>
                   {({ getFieldValue }) => getFieldValue('isRepeatEnabled') ? (
-                    <div className="pl-10 mt-4 space-y-4">
-                      <div className="flex items-center gap-2">
-                        <span className="w-16 text-xs font-semibold text-slate-600">Repeat:</span>
+                    <div className="pl-0 sm:pl-10 mt-4 space-y-4">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <span className="sm:w-16 text-xs font-semibold text-slate-600">Repeat:</span>
                         <Form.Item name="repeat" className="mb-0 flex-1">
                           <Select className="w-full rounded-lg h-9">
                             <Option value="Daily">Daily</Option>
@@ -876,12 +879,12 @@ export default function AppointmentDetailsModal({ open, onCancel, appointment, o
                         </Form.Item>
                       </div>
                       
-                      <div className="flex items-start gap-2">
-                        <span className="w-16 text-xs font-semibold text-slate-600 dark:text-slate-400 pt-2">Ends:</span>
+                      <div className="flex flex-col sm:flex-row sm:items-start gap-2">
+                        <span className="sm:w-16 text-xs font-semibold text-slate-600 dark:text-slate-400 sm:pt-2">Ends:</span>
                         <div className="flex-1 space-y-2">
                            <Form.Item name="endsType" className="mb-0" initialValue="after">
                              <Radio.Group className="w-full flex flex-col gap-2">
-                               <div className="flex items-center">
+                               <div className="flex flex-wrap items-center gap-2">
                                  <Radio value="after" className="mr-1">
                                    <span>After</span>
                                  </Radio>
@@ -899,23 +902,23 @@ export default function AppointmentDetailsModal({ open, onCancel, appointment, o
                                    <span className="ml-2 text-sm text-slate-600 dark:text-slate-300">Occurrences</span>
                                  </div>
                                </div>
-                               <div className="flex items-center">
+                               <div className="flex flex-wrap items-center gap-2">
                                  <Radio value="on" className="mr-1">
                                    <span>On</span>
                                  </Radio>
                                  <div 
+                                   className="w-full sm:w-auto"
                                    onClick={(e) => {
                                      e.stopPropagation()
                                      form.setFieldsValue({ endsType: 'on' })
                                    }}
                                    onMouseDown={(e) => e.stopPropagation()}
                                  >
-                                   <Form.Item name="endsDate" className="inline-block mb-0 w-44">
+                                   <Form.Item name="endsDate" className="inline-block mb-0 w-full sm:w-44">
                                      <DatePicker 
                                        placeholder="Select date" 
                                        className="rounded-md w-full" 
                                        format="DD/MM/YYYY" 
-                                       getPopupContainer={(trigger) => trigger.closest('.ant-modal-content') || document.body}
                                        onChange={() => {
                                          form.setFieldsValue({ endsType: 'on' })
                                        }}
@@ -962,7 +965,7 @@ export default function AppointmentDetailsModal({ open, onCancel, appointment, o
                 )}
               </div>
               
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase border flex items-center gap-1.5 ${
                   appointment.status === 'Arrived'
                     ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
@@ -1085,7 +1088,7 @@ export default function AppointmentDetailsModal({ open, onCancel, appointment, o
                       </div>
                       <div className="flex items-center gap-2 text-slate-650 dark:text-slate-350">
                         <MailOutlined className="text-slate-400" />
-                        <span className="truncate block max-w-[200px]">{clientObj.email || 'No email'}</span>
+                        <span className="truncate block max-w-[200px] md:max-w-none">{clientObj.email || 'No email'}</span>
                       </div>
                       {clientObj.ndisNumber && (
                         <div className="mt-1">
@@ -1103,7 +1106,7 @@ export default function AppointmentDetailsModal({ open, onCancel, appointment, o
             <Divider className="my-2 border-slate-100 dark:border-slate-800" />
 
             {/* Clinical Details */}
-            <div className="bg-purple-50/20 dark:bg-purple-950/10 p-4 rounded-xl border border-purple-100/30 dark:border-purple-900/20 grid grid-cols-2 gap-4">
+            <div className="bg-purple-50/20 dark:bg-purple-950/10 p-4 rounded-xl border border-purple-100/30 dark:border-purple-900/20 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <span className="text-[10px] text-slate-400 font-extrabold uppercase block tracking-wider">Diagnosis</span>
                 <span className="font-bold text-slate-800 dark:text-slate-200 text-xs block mt-1">{appointment.diagnosis || 'None entered'}</span>
@@ -1134,7 +1137,7 @@ export default function AppointmentDetailsModal({ open, onCancel, appointment, o
 
               return (
                 <div className="bg-amber-50/70 dark:bg-amber-950/30 border border-dashed border-amber-300 dark:border-amber-800/60 p-3.5 rounded-2xl space-y-2">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 font-extrabold text-xs text-amber-900 dark:text-amber-300">
                       <span>🚗</span>
                       <span>Scheduled Travel Window (Blocked on Calendar):</span>
@@ -1305,6 +1308,7 @@ export default function AppointmentDetailsModal({ open, onCancel, appointment, o
             
           </div>
         )}
+        </div>
       </Modal>
 
       {/* Cancel Appointment Modal */}
@@ -1324,7 +1328,8 @@ export default function AppointmentDetailsModal({ open, onCancel, appointment, o
         footer={null}
         destroyOnHidden
         width={420}
-        className="rounded-2xl overflow-hidden"
+        style={{ maxWidth: '95vw' }}
+        className="rounded-2xl"
       >
         <div className="space-y-4 pt-2">
           <p className="text-slate-600 dark:text-slate-300 text-xs m-0 leading-relaxed">

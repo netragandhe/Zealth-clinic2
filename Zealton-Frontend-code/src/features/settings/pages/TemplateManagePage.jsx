@@ -341,7 +341,7 @@ export default function TemplateManagePage() {
       </div>
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         {[
           { label: 'Total Templates', value: allTemplates.length, color: '#8C4BFF', icon: <FileTextOutlined /> },
           { label: 'Active', value: activeCount, color: '#10B981', icon: <CheckCircleOutlined /> },
@@ -375,12 +375,11 @@ export default function TemplateManagePage() {
           pagination={{
             pageSize: 10,
             showTotal: (total, range) => <span className="text-slate-400 font-bold text-xs">Showing {range[0]}-{range[1]} of {total}</span>,
-          }}
-        />
+          }} scroll={{ x: 'max-content' }} />
       </div>
 
       {/* Create/Edit Modal */}
-      <Modal open={modalOpen} onCancel={() => setModalOpen(false)} footer={null} destroyOnHidden width={840} className="documents-modal">
+      <Modal open={modalOpen} onCancel={() => setModalOpen(false)} footer={null} destroyOnHidden width={840} className="documents-modal" style={{ maxWidth: '95vw' }}>
         <div className="mb-5">
           <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 m-0">{modalMode === 'add' ? 'Create New Template' : 'Edit Template'}</h2>
           <p className="text-slate-400 text-xs mt-1">Use {'{{VariableName}}'} placeholders to create dynamic templates.</p>
@@ -389,7 +388,7 @@ export default function TemplateManagePage() {
           <Form.Item name="name" label="Template Name" rules={[{ required: true, message: 'Name is required' }]}>
             <Input placeholder="e.g. Initial Assessment Form" className="rounded-xl h-10" />
           </Form.Item>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Form.Item name="type" label="Type" rules={[{ required: true }]}>
               <Select className="rounded-xl h-10 flex items-center">
                 <Option value="form">Form</Option>

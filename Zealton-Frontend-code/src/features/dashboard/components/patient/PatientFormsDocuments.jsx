@@ -316,8 +316,7 @@ export default function PatientFormsDocuments() {
           onCancel={() => setFillFormOpen(false)}
           title={<span className="font-bold text-slate-800 dark:text-white text-sm">{selectedForm.name}</span>}
           footer={null}
-          destroyOnHidden
-        >
+          destroyOnHidden style={{ maxWidth: '95vw' }}>
           <form onSubmit={handleFormSubmit} className="space-y-4 pt-2">
             <div className="p-3 bg-purple-50 dark:bg-purple-950/20 border border-purple-200/50 dark:border-purple-800/30 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
               <span>Please answer all clinical self-assessment items. Your scores will automatically sync to your attending clinician.</span>

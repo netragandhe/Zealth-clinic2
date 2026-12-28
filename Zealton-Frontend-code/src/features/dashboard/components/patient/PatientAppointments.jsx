@@ -1084,8 +1084,8 @@ export default function PatientAppointments() {
         title={<span className="font-bold text-slate-800 dark:text-white text-base">ZealthOS Secure Telehealth Portal</span>}
         footer={null}
         width={750}
-        destroyOnHidden
-      >
+        style={{ maxWidth: '95vw' }}
+        destroyOnHidden>
         <div className="p-4 rounded-2xl bg-slate-950 text-white min-h-[380px] flex flex-col justify-between relative overflow-hidden">
           {!activeCall ? (
             <div className="flex-1 flex flex-col items-center justify-center space-y-4 py-8">
@@ -1245,8 +1245,7 @@ export default function PatientAppointments() {
         onCancel={() => !isCancelling && setCancelModalOpen(false)}
         title={<span className="font-bold text-rose-600 text-base">Cancel Appointment?</span>}
         footer={null}
-        destroyOnHidden
-      >
+        destroyOnHidden style={{ maxWidth: '95vw' }}>
         <div className="space-y-4 pt-2">
           <p className="text-slate-600 dark:text-slate-300 text-xs leading-relaxed m-0">
             Are you sure you want to cancel your appointment with <strong>{selectedApp?.practitioner}</strong> on{' '}

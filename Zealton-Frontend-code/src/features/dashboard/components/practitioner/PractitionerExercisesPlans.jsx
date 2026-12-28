@@ -466,8 +466,7 @@ export default function PractitionerExercisesPlans({ patientId, clientPatient } 
                     <p className="text-xs text-slate-400 font-semibold m-0">No active treatment plans found for this client.</p>
                   </div>
                 )
-              }}
-            />
+              }} scroll={{ x: 'max-content' }} />
           </Card>
 
           {/* Optional Exercise Reference Library */}
@@ -644,7 +643,7 @@ export default function PractitionerExercisesPlans({ patientId, clientPatient } 
                       />
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       <div>
                         <label className="text-[10px] font-semibold text-slate-400 block mb-1">Sets</label>
                         <InputNumber 
@@ -837,7 +836,7 @@ export default function PractitionerExercisesPlans({ patientId, clientPatient } 
                       <Input placeholder="https://youtu.be/..." className="rounded-xl text-xs h-9" />
                     </Form.Item>
                   </div>
-                  <div className="grid grid-cols-3 gap-3 mb-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-2">
                     <Form.Item name="sets" label={<span className="text-[10px] font-semibold text-slate-400">Sets</span>} className="mb-0">
                       <InputNumber min={1} max={20} className="w-full rounded-xl text-xs" />
                     </Form.Item>

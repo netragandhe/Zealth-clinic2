@@ -283,7 +283,7 @@ export default function HeadAdminSupportCentre() {
       {/* ── 1. TICKETS TAB ── */}
       {activeSubTab === 'Tickets' && (
         <div className="space-y-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5">
             <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
               <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Total Tickets</span>
               <h3 className="text-2xl font-black text-slate-800 dark:text-white mt-2 mb-0">{tickets.length}</h3>
@@ -319,8 +319,7 @@ export default function HeadAdminSupportCentre() {
                   placeholder="Search tickets, requester..."
                   value={ticketSearch}
                   onChange={(e) => setTicketSearch(e.target.value)}
-                  className="rounded-xl h-9 text-xs"
-                  style={{ width: 220 }}
+                  className="rounded-xl h-9 text-xs w-full sm:w-[220px]"
                 />
                 <Select value={ticketStatus} onChange={setTicketStatus} className="rounded-xl h-9 text-xs" style={{ width: 120 }}>
                   <Option value="All">All Status</Option>
@@ -413,8 +412,7 @@ export default function HeadAdminSupportCentre() {
                     </Button>
                   )
                 }
-              ]}
-            />
+              ]} scroll={{ x: 'max-content' }} />
           </Card>
 
           {/* Manage Ticket Modal */}
@@ -423,8 +421,7 @@ export default function HeadAdminSupportCentre() {
             onCancel={() => setIsTicketModalOpen(false)}
             footer={null}
             destroyOnHidden
-            title={<span className="font-bold text-base text-slate-800 dark:text-white">Manage Ticket {selectedTicket?.displayId || selectedTicket?.id}</span>}
-          >
+            title={<span className="font-bold text-base text-slate-800 dark:text-white">Manage Ticket {selectedTicket?.displayId || selectedTicket?.id}</span>} style={{ maxWidth: '95vw' }}>
             {selectedTicket && (
               <Form form={ticketForm} layout="vertical" onFinish={handleUpdateTicket}>
                 <div className="mb-4 bg-slate-50 dark:bg-slate-800 p-3 rounded-xl">
@@ -483,8 +480,7 @@ export default function HeadAdminSupportCentre() {
                     </Button>
                   )
                 }
-              ]}
-            />
+              ]} scroll={{ x: 'max-content' }} />
           </Card>
         </div>
       )}
@@ -553,7 +549,7 @@ export default function HeadAdminSupportCentre() {
       {/* ── 4. BUG REPORTS TAB ── */}
       {activeSubTab === 'Bug Reports' && (
         <div className="space-y-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5">
             <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
               <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Open Bugs</span>
               <h3 className="text-2xl font-black text-slate-800 dark:text-white mt-2 mb-0">{bugs.filter(b => b.status !== 'Fixed').length}</h3>
@@ -612,12 +608,12 @@ export default function HeadAdminSupportCentre() {
           </Card>
 
           {/* Report Bug Modal */}
-          <Modal open={isBugModalOpen} onCancel={() => setIsBugModalOpen(false)} footer={null} destroyOnHidden title={<span className="font-bold text-base text-slate-800 dark:text-white">Report New Platform Bug</span>}>
+          <Modal open={isBugModalOpen} onCancel={() => setIsBugModalOpen(false)} footer={null} destroyOnHidden title={<span className="font-bold text-base text-slate-800 dark:text-white">Report New Platform Bug</span>} style={{ maxWidth: '95vw' }}>
             <Form form={bugForm} layout="vertical" onFinish={handleBugSubmit} initialValues={{ severity: 'High', category: 'Auth' }}>
               <Form.Item name="title" label={<span className="text-xs font-bold">Bug Title *</span>} rules={[{ required: true }]}>
                 <Input placeholder="e.g. Add Staff form returns 500 error" className="rounded-xl h-10" />
               </Form.Item>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Form.Item name="category" label={<span className="text-xs font-bold">Module</span>}>
                   <Select className="rounded-xl h-10">
                     <Option value="Auth">Auth & Security</Option>
@@ -684,7 +680,7 @@ export default function HeadAdminSupportCentre() {
           </Card>
 
           {/* Submit Feature Modal */}
-          <Modal open={isFeatureModalOpen} onCancel={() => setIsFeatureModalOpen(false)} footer={null} destroyOnHidden title={<span className="font-bold text-base text-slate-800 dark:text-white">Submit Feature Request</span>}>
+          <Modal open={isFeatureModalOpen} onCancel={() => setIsFeatureModalOpen(false)} footer={null} destroyOnHidden title={<span className="font-bold text-base text-slate-800 dark:text-white">Submit Feature Request</span>} style={{ maxWidth: '95vw' }}>
             <Form form={featureForm} layout="vertical" onFinish={handleFeatureSubmit} initialValues={{ category: 'General' }}>
               <Form.Item name="title" label={<span className="text-xs font-bold">Feature Title *</span>} rules={[{ required: true }]}>
                 <Input placeholder="e.g. AI-generated SOAP note summaries" className="rounded-xl h-10" />
@@ -727,8 +723,7 @@ export default function HeadAdminSupportCentre() {
                 { title: 'Bugs Reported', dataIndex: 'bugsReported', render: (b) => <span className="font-bold text-xs">{b} bugs</span> },
                 { title: 'Last Contact', dataIndex: 'lastContact', render: (d) => <span className="text-xs text-slate-400">{d}</span> },
                 { title: 'Satisfaction (CSAT)', dataIndex: 'satisfaction', render: (csat) => <Tag color="purple" className="rounded-full font-bold text-[9px] px-2.5 py-0.5">{csat}</Tag> }
-              ]}
-            />
+              ]} scroll={{ x: 'max-content' }} />
           </Card>
         </div>
       )}

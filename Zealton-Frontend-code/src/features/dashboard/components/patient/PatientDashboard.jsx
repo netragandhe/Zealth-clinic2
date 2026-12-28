@@ -210,7 +210,7 @@ export default function PatientDashboard({ store, navigate }) {
         
         {/* Welcome Card */}
         <div 
-          className="lg:col-span-2 rounded-2xl shadow-sm overflow-hidden text-white bg-gradient-to-br from-[#8C4BFF] via-[#9F66FF] to-[#30D2BE] dark:from-[#8C4BFF] dark:via-[#7B3DE8] dark:to-[#0E1B33] p-6"
+          className="lg:sm:col-span-2 rounded-2xl shadow-sm overflow-hidden text-white bg-gradient-to-br from-[#8C4BFF] via-[#9F66FF] to-[#30D2BE] dark:from-[#8C4BFF] dark:via-[#7B3DE8] dark:to-[#0E1B33] p-6"
         >
           <div className="flex flex-col md:flex-row md:justify-between md:items-start h-full gap-4">
             <div className="space-y-4">
@@ -220,7 +220,7 @@ export default function PatientDashboard({ store, navigate }) {
                 <div className="font-semibold mt-1" style={{ fontSize: '12px', color: '#e9d5ff' }}>Your healthcare journey is securely managed across clinics.</div>
               </div>
 
-              <div className="grid grid-cols-2 gap-x-6 gap-y-3 pt-2 font-semibold" style={{ fontSize: '12px' }}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 pt-2 font-semibold" style={{ fontSize: '12px' }}>
                 <div className="flex items-center gap-2">
                   <div className="w-7 h-7 rounded-full bg-white/10 dark:bg-slate-900/20 flex items-center justify-center text-white">
                     <CalendarOutlined style={{ fontSize: 13 }} />
@@ -239,7 +239,7 @@ export default function PatientDashboard({ store, navigate }) {
                     <span style={{ color: '#ffffff' }}>{primaryDoctor}</span>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 col-span-2">
+                <div className="flex items-center gap-2 sm:col-span-2">
                   <div className="w-7 h-7 rounded-full bg-white/10 dark:bg-slate-900/20 flex items-center justify-center text-white">
                     <HomeOutlined style={{ fontSize: 13 }} />
                   </div>

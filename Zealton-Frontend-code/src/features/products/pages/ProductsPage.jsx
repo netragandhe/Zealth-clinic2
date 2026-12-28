@@ -338,8 +338,7 @@ export default function ProductsPage() {
                 showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`,
                 placement: ['bottomRight']
               }}
-              className="products-table custom-pagination-table"
-            />
+              className="products-table custom-pagination-table" scroll={{ x: 'max-content' }} />
           </div>
 
           <style>{`
@@ -371,6 +370,10 @@ export default function ProductsPage() {
             }
             .dark .products-table.ant-table-wrapper .ant-table-pagination.ant-pagination {
               background-color: #0f172a !important;
+            }
+            .products-table.ant-table-wrapper .ant-table-pagination.ant-pagination {
+              flex-wrap: wrap !important;
+              gap: 8px !important;
             }
             .products-table.ant-table-wrapper .ant-table-pagination.ant-pagination .ant-pagination-total-text {
               margin-right: auto !important;

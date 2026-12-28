@@ -131,9 +131,9 @@ export default function PractitionerMessages() {
 
                     {/* Send Input */}
                     <Form form={internalForm} onFinish={handleSendInternal} className="mt-4">
-                      <div className="flex gap-2">
+                      <div className="flex flex-col sm:flex-row gap-2">
                         <Form.Item name="receiver" initialValue="Reception" noStyle>
-                          <Select style={{ width: 130, height: 38 }} className="font-bold">
+                          <Select style={{ height: 38 }} className="font-bold w-full sm:w-[130px]">
                             <Option value="Reception">Reception</Option>
                             <Option value="Clinic Manager">Clinic Manager</Option>
                             {(store.practitioners || [])
@@ -190,8 +190,7 @@ export default function PractitionerMessages() {
                       columns={patientColumns}
                       rowKey={(r, idx) => idx}
                       pagination={false}
-                      className="bg-white dark:bg-slate-900"
-                    />
+                      className="bg-white dark:bg-slate-900" scroll={{ x: 'max-content' }} />
                   </div>
 
                   {/* Outbound Dispatcher Form */}

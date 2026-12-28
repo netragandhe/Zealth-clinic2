@@ -182,10 +182,10 @@ export default function SalesMessages({ store: propStore }) {
   }, [filteredMessages, activeChannel])
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden flex flex-col md:flex-row" style={{ height: '580px' }}>
+    <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden flex flex-col md:flex-row min-h-[580px] md:h-[580px]">
       
       {/* Sidebar Channels List */}
-      <div className="w-full md:w-80 border-r border-slate-100 dark:border-slate-800 flex flex-col shrink-0">
+      <div className="w-full md:w-80 border-b md:border-b-0 md:border-r border-slate-100 dark:border-slate-800 flex flex-col shrink-0 max-h-[220px] md:max-h-none">
         <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
           <h3 className="text-xs uppercase font-extrabold text-slate-400 tracking-wider m-0">Conversations</h3>
           <span className="text-[10px] font-bold text-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full">

@@ -653,8 +653,7 @@ export default function PatientTreatmentPlans() {
         footer={null}
         destroyOnHidden
         centered
-        width={560}
-      >
+        width={560} style={{ maxWidth: '95vw' }}>
         {selectedExercise && (
           <div className="space-y-5 pt-2">
             
@@ -752,8 +751,7 @@ export default function PatientTreatmentPlans() {
         open={modalOpen}
         onCancel={() => setModalOpen(false)}
         footer={null}
-        destroyOnHidden
-      >
+        destroyOnHidden style={{ maxWidth: '95vw' }}>
         <Form form={form} layout="vertical" onFinish={handleSavePlan} className="mt-4">
           <Form.Item name="discipline" label="Clinical Discipline" rules={[{ required: true, message: 'Please select discipline' }]}>
             <Select placeholder="Select discipline" className="rounded-lg">
@@ -814,8 +812,7 @@ export default function PatientTreatmentPlans() {
         footer={null}
         destroyOnHidden
         centered
-        width={520}
-      >
+        width={520} style={{ maxWidth: '95vw' }}>
         <Form form={goalForm} layout="vertical" onFinish={handleSaveGoal} className="mt-4 space-y-3">
           <Form.Item 
             name="title" 

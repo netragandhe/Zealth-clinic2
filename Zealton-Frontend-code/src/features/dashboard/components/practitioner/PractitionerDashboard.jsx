@@ -132,7 +132,7 @@ export default function PractitionerDashboard({ store, navigate }) {
   // Render Mobile View Mode
   if (mobileMode) {
     return (
-      <div className="max-w-[400px] mx-auto bg-slate-950 text-white rounded-[40px] border-[12px] border-slate-800 shadow-2xl overflow-hidden p-6 font-sans flex flex-col justify-between min-h-[720px] relative">
+      <div className="max-w-[400px] mx-auto bg-slate-950 text-white rounded-[40px] border-[6px] sm:border-[12px] border-slate-800 shadow-2xl overflow-hidden p-4 sm:p-6 font-sans flex flex-col justify-between min-h-[720px] relative">
         {/* Notch / Speaker */}
         <div className="absolute top-2 left-1/2 transform -translate-x-1/2 w-32 h-4.5 bg-slate-800 rounded-full flex justify-center items-center">
           <div className="w-1.5 h-1.5 bg-slate-900 rounded-full mr-2" />
@@ -260,7 +260,7 @@ export default function PractitionerDashboard({ store, navigate }) {
           </button>
 
           {customiseOpen && (
-            <div className="absolute right-0 top-full mt-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 z-50 w-[280px] p-5 shadow-xl space-y-4">
+            <div className="left-0 sm:left-auto sm:right-0 absolute top-full mt-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 z-50 w-[calc(100vw-2rem)] sm:w-[280px] max-w-[280px] p-5 shadow-xl space-y-4">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2">Workspace Settings</span>
 
               <div className="flex flex-col">

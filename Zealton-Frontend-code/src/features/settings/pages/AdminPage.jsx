@@ -530,7 +530,7 @@ export default function AdminPage() {
               <Form.Item name="role" hidden initialValue="Clinic Admin">
                 <Input />
               </Form.Item>
-              <Form.Item name="status" label={<span className="text-slate-555 font-bold text-[11px] uppercase tracking-wider">Status *</span>} rules={[{ required: true }]} className="mb-0 col-span-2">
+              <Form.Item name="status" label={<span className="text-slate-555 font-bold text-[11px] uppercase tracking-wider">Status *</span>} rules={[{ required: true }]} className="mb-0 md:col-span-2">
                 <Select className="rounded-xl h-10 flex items-center dark:bg-slate-900 border-slate-200 dark:border-slate-850">
                   <Option value="Active">Active</Option>
                   <Option value="Inactive">Inactive</Option>
@@ -831,7 +831,7 @@ export default function AdminPage() {
       </div>
 
       {/* Stats Row */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { label: 'Total Admins', value: adminList.length, icon: <UserOutlined />, color: '#8C4BFF' },
           { label: 'Active', value: adminList.filter((a) => a.status === 'Active').length, icon: <SafetyCertificateOutlined />, color: '#10B981' },
@@ -877,8 +877,7 @@ export default function AdminPage() {
               </span>
             ),
             itemRender,
-          }}
-        />
+          }} scroll={{ x: 'max-content' }} />
       </div>
 
       {/* Add / Edit / View Modal */}
@@ -935,7 +934,7 @@ export default function AdminPage() {
                 <Input placeholder="e.g. Alex Sadman" />
               </Form.Item>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Form.Item
                   name="email"
                   label="Email"
@@ -990,7 +989,7 @@ export default function AdminPage() {
                 <div className="text-xs text-slate-400 mb-3">
                   Auto-filled by role — customise as needed.
                 </div>
-                <div className="grid grid-cols-2 gap-y-2 gap-x-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-4">
                   {Object.entries(PERMISSION_LABELS).map(([key, label]) => (
                     <Checkbox
                       key={key}

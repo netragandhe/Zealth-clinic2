@@ -393,8 +393,7 @@ export default function HeadAdminPlatformAnalytics() {
                     ) : <span className="text-slate-400 text-[10px] font-semibold">No Action Required</span>
                   )
                 }
-              ]}
-            />
+              ]} scroll={{ x: 'max-content' }} />
           </Card>
         </div>
       )}

@@ -246,7 +246,7 @@ export default function SubscriptionPage() {
       </div>
 
       {/* Current Plan Card + MRR */}
-      <div className="grid grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
 
         {/* Plan Card */}
         <div
@@ -300,7 +300,7 @@ export default function SubscriptionPage() {
       </div>
 
       {/* Top Metric Cards */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           {
             label: 'SMS Credits Used',
@@ -364,7 +364,7 @@ export default function SubscriptionPage() {
       </div>
 
       {/* SMS Credit Detail + Usage Quotas side-by-side */}
-      <div className="grid grid-cols-5 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
 
         {/* SMS Detail */}
         <div className="col-span-2 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
@@ -530,8 +530,7 @@ export default function SubscriptionPage() {
           columns={billingColumns}
           rowKey="id"
           className="border-none"
-          pagination={false}
-        />
+          pagination={false} scroll={{ x: 'max-content' }} />
       </div>
 
       {/* ====================== UPGRADE PLAN MODAL ====================== */}
@@ -541,8 +540,7 @@ export default function SubscriptionPage() {
         footer={null}
         destroyOnHidden
         className="documents-modal"
-        width={520}
-      >
+        width={520} style={{ maxWidth: '95vw' }}>
         <div className="mb-6">
           <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 m-0">Change Plan</h2>
           <p className="text-slate-400 text-xs mt-1">Select a plan to upgrade or downgrade your subscription.</p>
@@ -622,8 +620,7 @@ export default function SubscriptionPage() {
         footer={null}
         destroyOnHidden
         className="documents-modal"
-        width={400}
-      >
+        width={400} style={{ maxWidth: '95vw' }}>
         <div className="mb-5">
           <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 m-0">Top Up SMS Credits</h2>
           <p className="text-slate-400 text-xs mt-1">
@@ -632,7 +629,7 @@ export default function SubscriptionPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-3 mb-5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
           {[100, 250, 500].map((amt) => (
             <button
               key={amt}

@@ -206,8 +206,7 @@ export default function PractitionerReferrals({ patientId, clientPatient } = {})
               columns={columns}
               rowKey="id"
               pagination={false}
-              className="bg-white dark:bg-slate-900"
-            />
+              className="bg-white dark:bg-slate-900" scroll={{ x: 'max-content' }} />
           </Card>
 
           {/* Referral address book */}

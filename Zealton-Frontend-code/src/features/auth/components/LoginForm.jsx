@@ -225,7 +225,7 @@ export default function LoginForm() {
           />
         </Form.Item>
 
-        <div className="flex justify-between items-center w-full mb-4">
+        <div className="flex flex-wrap justify-between items-center gap-2 w-full mb-4">
           <Form.Item name="remember" valuePropName="checked" noStyle>
             <Checkbox className="text-slate-500 dark:text-slate-300 text-xs font-semibold select-none">Remember me</Checkbox>
           </Form.Item>

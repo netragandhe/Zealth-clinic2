@@ -646,8 +646,7 @@ export default function HeadAdminSubscriptions() {
                     </Space>
                   )
                 }
-              ]}
-            />
+              ]} scroll={{ x: 'max-content' }} />
           </Card>
         </div>
       )}
@@ -771,8 +770,7 @@ export default function HeadAdminSubscriptions() {
                     </Tag>
                   )
                 }
-              ]}
-            />
+              ]} scroll={{ x: 'max-content' }} />
           </Card>
 
           <Card className="border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm bg-white dark:bg-slate-900 overflow-hidden" title={
@@ -799,8 +797,7 @@ export default function HeadAdminSubscriptions() {
                     </Tag>
                   )
                 }
-              ]}
-            />
+              ]} scroll={{ x: 'max-content' }} />
           </Card>
         </div>
       )}
@@ -992,8 +989,7 @@ export default function HeadAdminSubscriptions() {
             <h2 className="text-base font-bold text-slate-805 dark:text-white m-0">Create Promotion Coupon</h2>
             <p className="text-slate-400 text-[11px] font-semibold mt-0.5">Setup a new discount offer or coupon rule</p>
           </div>
-        }
-      >
+        } style={{ maxWidth: '95vw' }}>
         <Form form={couponForm} layout="vertical" onFinish={handleAddCoupon}>
           <Form.Item name="code" label={<span className="text-slate-500 font-bold text-xs">Coupon Code *</span>} rules={[{ required: true }]}>
             <Input className="rounded-xl h-10" placeholder="e.g. WELCOME30" />
@@ -1032,8 +1028,7 @@ export default function HeadAdminSubscriptions() {
             <h2 className="text-base font-bold text-slate-805 dark:text-white m-0">Create Subscription Package</h2>
             <p className="text-slate-400 text-[11px] font-semibold mt-0.5">Design a new product offering and pricing details</p>
           </div>
-        }
-      >
+        } style={{ maxWidth: '95vw' }}>
         <Form form={newForm} layout="vertical" onFinish={handleAddPackage}>
           <Form.Item name="name" label={<span className="text-slate-500 font-bold text-xs">Package Name *</span>} rules={[{ required: true }]}>
             <Input className="rounded-xl h-10" placeholder="e.g. Enterprise Tier" />
@@ -1062,8 +1057,7 @@ export default function HeadAdminSubscriptions() {
             <h2 className="text-base font-bold text-slate-805 dark:text-white m-0">Edit Subscription Package</h2>
             <p className="text-slate-400 text-[11px] font-semibold mt-0.5">Update package name, pricing and settings</p>
           </div>
-        }
-      >
+        } style={{ maxWidth: '95vw' }}>
         <Form form={editForm} layout="vertical" onFinish={handleSaveEditPackage}>
           <Form.Item name="name" label={<span className="text-slate-500 font-bold text-xs">Package Name *</span>} rules={[{ required: true }]}>
             <Input className="rounded-xl h-10" placeholder="Package name" />

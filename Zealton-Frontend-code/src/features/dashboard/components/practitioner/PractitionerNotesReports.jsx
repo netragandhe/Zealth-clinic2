@@ -1432,8 +1432,7 @@ export default function PractitionerNotesReports({ patientId, clientPatient } = 
         open={newTemplateModalOpen}
         onCancel={() => setNewTemplateModalOpen(false)}
         footer={null}
-        destroyOnHidden
-      >
+        destroyOnHidden style={{ maxWidth: '95vw' }}>
         <Form form={newTemplateForm} layout="vertical" onFinish={handleCreateTemplate} className="mt-4">
           <Form.Item name="name" label={<span className="text-xs font-semibold text-slate-500">Template Title</span>} rules={[{ required: true, message: 'Please enter template name' }]}>
             <Input placeholder="e.g. Specialized Rehabilitation Intake Note" className="rounded-xl h-10" />
@@ -1464,8 +1463,7 @@ export default function PractitionerNotesReports({ patientId, clientPatient } = 
         open={editTemplateModalOpen}
         onCancel={() => setEditTemplateModalOpen(false)}
         footer={null}
-        destroyOnHidden
-      >
+        destroyOnHidden style={{ maxWidth: '95vw' }}>
         <Form form={editTemplateForm} layout="vertical" onFinish={handleSaveEditTemplate} className="mt-4">
           <Form.Item name="name" label={<span className="text-xs font-semibold text-slate-500">Template Title</span>} rules={[{ required: true }]}>
             <Input className="rounded-xl h-10" />

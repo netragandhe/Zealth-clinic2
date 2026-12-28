@@ -822,8 +822,7 @@ export default function HeadAdminSalesAffiliates() {
                     )
                   )
                 }
-              ]}
-            />
+              ]} scroll={{ x: 'max-content' }} />
           </Card>
 
           {/* Global Settings */}

@@ -336,8 +336,7 @@ export default function HeadAdminGlobalTemplates() {
                 </Space>
               )
             }
-          ]}
-        />
+          ]} scroll={{ x: 'max-content' }} />
       </Card>
 
       {/* Create Modal */}
@@ -345,14 +344,13 @@ export default function HeadAdminGlobalTemplates() {
         open={createModalOpen}
         onCancel={() => setCreateModalOpen(false)}
         title={<span className="font-extrabold text-base text-slate-800 dark:text-white">Add New Global Healthcare Template</span>}
-        footer={null}
-      >
+        footer={null} style={{ maxWidth: '95vw' }}>
         <Form form={form} layout="vertical" onFinish={handleCreateTemplate} className="pt-3">
           <Form.Item name="name" label={<span className="text-xs font-bold text-slate-600 uppercase">Template Title *</span>} rules={[{ required: true, message: 'Please enter template name' }]}>
             <Input placeholder="e.g. Initial Musculoskeletal Assessment Form" className="rounded-xl h-10 text-xs font-semibold" />
           </Form.Item>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Form.Item name="templateType" label={<span className="text-xs font-bold text-slate-600 uppercase">Template Type *</span>} rules={[{ required: true }]}>
               <Select className="h-10 text-xs font-semibold">
                 <Option value="forms">Assessment Form</Option>
@@ -393,14 +391,13 @@ export default function HeadAdminGlobalTemplates() {
         open={editModalOpen}
         onCancel={() => { setEditModalOpen(false); setEditingTemplate(null) }}
         title={<span className="font-extrabold text-base text-slate-800 dark:text-white">Edit Global Healthcare Template</span>}
-        footer={null}
-      >
+        footer={null} style={{ maxWidth: '95vw' }}>
         <Form form={editForm} layout="vertical" onFinish={handleEditTemplate} className="pt-3">
           <Form.Item name="name" label={<span className="text-xs font-bold text-slate-600 uppercase">Template Title *</span>} rules={[{ required: true }]}>
             <Input className="rounded-xl h-10 text-xs font-semibold" />
           </Form.Item>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Form.Item name="category" label={<span className="text-xs font-bold text-slate-600 uppercase">Category Scheme *</span>} rules={[{ required: true }]}>
               <Select className="h-10 text-xs font-semibold">
                 <Option value="NDIS Services">NDIS Services</Option>
@@ -433,8 +430,7 @@ export default function HeadAdminGlobalTemplates() {
         open={assignModalOpen}
         onCancel={() => { setAssignModalOpen(false); setAssigningTemplate(null) }}
         title={<span className="font-extrabold text-base text-slate-800 dark:text-white">Push Template Globally to Clinics</span>}
-        footer={null}
-      >
+        footer={null} style={{ maxWidth: '95vw' }}>
         <Form form={assignForm} layout="vertical" onFinish={handleAssignSubmit} className="pt-3">
           <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl mb-4 border border-slate-150 dark:border-slate-700">
             <span className="text-xs font-extrabold text-slate-800 dark:text-white block">{assigningTemplate?.name}</span>

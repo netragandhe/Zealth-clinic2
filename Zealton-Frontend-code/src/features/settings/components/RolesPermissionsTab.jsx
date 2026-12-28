@@ -177,8 +177,7 @@ export default function RolesPermissionsTab() {
         columns={columns}
         rowKey="id"
         pagination={{ pageSize: 10 }}
-        className="bg-white dark:bg-slate-900 border rounded-xl overflow-hidden"
-      />
+        className="bg-white dark:bg-slate-900 border rounded-xl overflow-hidden" scroll={{ x: 'max-content' }} />
 
       <Modal
         title={editingUser ? 'Edit User & Permissions' : 'Create New User'}
@@ -186,10 +185,9 @@ export default function RolesPermissionsTab() {
         onCancel={handleCancel}
         onOk={() => form.submit()}
         width={700}
-        okText={editingUser ? 'Update User' : 'Create User'}
-      >
+        okText={editingUser ? 'Update User' : 'Create User'} style={{ maxWidth: '95vw' }}>
         <Form form={form} layout="vertical" onFinish={handleSave} className="mt-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Form.Item name="name" label="Full Name" rules={[{ required: true }]}>
               <Input placeholder="John Doe" />
             </Form.Item>
@@ -220,7 +218,7 @@ export default function RolesPermissionsTab() {
           <Divider orientation="left">Module Permissions</Divider>
           <Form.Item name="permissions">
             <Checkbox.Group className="w-full">
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                 {PERMISSIONS_LIST.map(p => (
                   <Checkbox key={p.value} value={p.value}>{p.label}</Checkbox>
                 ))}

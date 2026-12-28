@@ -1072,7 +1072,7 @@ export default function InvoicesPage() {
   return (
     <div className="space-y-6 font-sans">
       {/* Page Title */}
-      <div className="mb-6 flex justify-between items-center">
+      <div className="mb-6 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
         <div>
           <h2 className="text-2xl font-extrabold text-slate-800 dark:text-white m-0">Invoices</h2>
           <p className="text-xs text-slate-400 m-0 mt-0.5">Manage billing, editable invoice drafts, PDF preview, and automated claim dispatch.</p>
@@ -1416,8 +1416,8 @@ export default function InvoicesPage() {
           </div>
 
           {/* Line Items Editor */}
-          <div className="bg-slate-50 dark:bg-slate-800/40 p-4 rounded-2xl border border-slate-200 dark:border-slate-700/60 mb-4 space-y-3">
-            <div className="flex justify-between items-center">
+          <div className="bg-slate-50 dark:bg-slate-800/40 p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-700/60 mb-4 space-y-3">
+            <div className="flex flex-wrap justify-between items-center gap-2">
               <span className="font-extrabold text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
                 Itemized Services & Billing Lines
               </span>
@@ -1426,6 +1426,8 @@ export default function InvoicesPage() {
               </Button>
             </div>
 
+            <div className="overflow-x-auto">
+              <div className="min-w-[760px] space-y-3">
             {/* Column labels */}
             <div className="grid grid-cols-12 gap-3 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase px-3">
               <div className="col-span-2">Item Code</div>
@@ -1506,6 +1508,8 @@ export default function InvoicesPage() {
                 </div>
               </div>
             ))}
+              </div>
+            </div>
 
             {/* Compact Tax & Calculation Summary Bar */}
             {(() => {
@@ -1525,7 +1529,7 @@ export default function InvoicesPage() {
             })()}
           </div>
 
-          <div className="grid grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <Form.Item name="amount" label={<span className="text-xs font-semibold text-slate-500">Total ($ AUD) — Auto-calculated</span>} rules={[{ required: true }]}>
               <InputNumber min={0} step={0.01} prefix="$" disabled className="w-full rounded-xl h-10 font-black text-emerald-600 flex items-center bg-slate-50 dark:bg-slate-800" />
             </Form.Item>
@@ -1734,8 +1738,8 @@ export default function InvoicesPage() {
             </div>
 
             {/* Line Items Table */}
-            <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-              <table className="w-full text-xs text-left">
+            <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto">
+              <table className="w-full min-w-[680px] text-xs text-left">
                 <thead className="bg-slate-100 dark:bg-slate-850 text-slate-600 dark:text-slate-300 font-bold uppercase text-[10px]">
                   <tr>
                     <th className="p-3" style={{ width: 140 }}>Item Code</th>
@@ -1844,7 +1848,7 @@ export default function InvoicesPage() {
                 }
                 const dueAmtB = dueAmtNum.toFixed(2)
                 return (
-                  <div className="w-80 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl space-y-2 text-xs">
+                  <div className="w-full sm:w-80 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl space-y-2 text-xs">
                     <div className="flex justify-between text-slate-500">
                       <span>Subtotal (Excl. Tax):</span>
                       <span className="font-bold">${finalSubtotal.toFixed(2)} AUD</span>
@@ -1889,8 +1893,7 @@ export default function InvoicesPage() {
         footer={null}
         destroyOnHidden
         width={650}
-        className="rounded-2xl overflow-hidden"
-      >
+        className="rounded-2xl overflow-hidden" style={{ maxWidth: '95vw' }}>
         {selectedInvoice && (
           <div className="space-y-6 mt-4 font-sans">
             {/* Header info */}

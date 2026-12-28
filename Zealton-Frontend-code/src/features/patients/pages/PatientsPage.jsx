@@ -492,7 +492,7 @@ export default function PatientsPage() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="px-6 py-4 flex items-center justify-between border-t border-slate-100 dark:border-slate-800">
+          <div className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800">
             <span className="text-xs text-slate-400 dark:text-slate-500 font-medium">
               Showing {(page - 1) * PAGE_SIZE + 1}-
               {Math.min(page * PAGE_SIZE, filteredPatients.length)} out of {filteredPatients.length}

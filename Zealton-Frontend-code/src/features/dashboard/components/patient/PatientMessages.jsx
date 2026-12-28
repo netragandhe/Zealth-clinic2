@@ -280,7 +280,7 @@ export default function PatientMessages() {
                   <Select 
                     value={messageCategory} 
                     onChange={setMessageCategory}
-                    className="w-40 rounded-xl"
+                    className="w-full sm:w-40 rounded-xl"
                     size="small"
                   >
                     <Option value="General Questions">General Questions</Option>

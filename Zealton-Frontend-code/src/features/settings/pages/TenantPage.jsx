@@ -251,7 +251,7 @@ export default function TenantPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { label: 'Total Workspaces', value: tenants.length, color: '#8C4BFF', icon: <BankOutlined /> },
           { label: 'Active', value: tenants.filter((t) => t.status === 'Active').length, color: '#10B981', icon: <CheckCircleOutlined /> },
@@ -271,12 +271,11 @@ export default function TenantPage() {
       {/* Table */}
       <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
         <Table dataSource={filtered} columns={columns} rowKey="id" className="border-none"
-          pagination={{ pageSize: 8, showTotal: (total, range) => <span className="text-slate-400 font-bold text-xs">Showing {range[0]}-{range[1]} of {total}</span> }}
-        />
+          pagination={{ pageSize: 8, showTotal: (total, range) => <span className="text-slate-400 font-bold text-xs">Showing {range[0]}-{range[1]} of {total}</span> }} scroll={{ x: 'max-content' }} />
       </div>
 
       {/* Add/Edit Tenant Modal */}
-      <Modal open={modalOpen} onCancel={() => setModalOpen(false)} footer={null} destroyOnHidden width={460} className="documents-modal">
+      <Modal open={modalOpen} onCancel={() => setModalOpen(false)} footer={null} destroyOnHidden width={460} className="documents-modal" style={{ maxWidth: '95vw' }}>
         <div className="mb-5">
           <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 m-0">{modalMode === 'add' ? 'Add Tenant Workspace' : 'Edit Tenant'}</h2>
           <p className="text-slate-400 text-xs mt-1">Fill in workspace details to {modalMode === 'add' ? 'create' : 'update'} the tenant.</p>
@@ -285,7 +284,7 @@ export default function TenantPage() {
           <Form.Item name="name" label="Workspace Name" rules={[{ required: true }]}>
             <Input placeholder="e.g. ZealthOS Main" />
           </Form.Item>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Form.Item name="owner" label="Owner Name" rules={[{ required: true }]}>
               <Input placeholder="e.g. Alex Sadman" />
             </Form.Item>
@@ -293,7 +292,7 @@ export default function TenantPage() {
               <Input placeholder="admin@workspace.com" />
             </Form.Item>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Form.Item name="plan" label="Plan">
               <Select>
                 <Option value="Starter">Starter</Option>
@@ -317,13 +316,13 @@ export default function TenantPage() {
       </Modal>
 
       {/* Quota Allocation Modal */}
-      <Modal open={quotaModal} onCancel={() => setQuotaModal(false)} footer={null} destroyOnHidden width={440} className="documents-modal">
+      <Modal open={quotaModal} onCancel={() => setQuotaModal(false)} footer={null} destroyOnHidden width={440} className="documents-modal" style={{ maxWidth: '95vw' }}>
         <div className="mb-5">
           <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 m-0">Allocate Usage Quotas</h2>
           <p className="text-slate-400 text-xs mt-1">Set resource limits for <strong>{currentTenant?.name}</strong>. Enter -1 for unlimited.</p>
         </div>
         <Form layout="vertical" form={quotaForm} onFinish={handleQuotaSave}>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
               { name: 'practitioners', label: 'Practitioners' },
               { name: 'patients', label: 'Patients' },

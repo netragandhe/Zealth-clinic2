@@ -150,7 +150,7 @@ export default function TimeSlotPicker({
             {availabilityData.durationMinutes} min ({availabilityData.timezoneLabel || availabilityData.timezone})
           </span>
         </div>
-        <div className="flex items-center gap-2 font-bold text-[10px]">
+        <div className="flex flex-wrap items-center gap-2 font-bold text-[10px] shrink-0">
           <span className="text-emerald-600 dark:text-emerald-400">{availableCount} available</span>
           {bookedCount > 0 && (
             <span className="text-slate-400 dark:text-slate-500">• {bookedCount} booked</span>
@@ -184,7 +184,7 @@ export default function TimeSlotPicker({
                 const meta = getSlotStatusMeta(slot, isSelected)
 
                 let btnClasses =
-                  'w-full px-2.5 py-2 rounded-xl border text-left transition-all flex flex-col justify-center items-center gap-0.5 '
+                  'w-full min-h-[44px] px-2 sm:px-2.5 py-2 rounded-xl border text-left transition-all flex flex-col justify-center items-center gap-0.5 '
 
                 if (isSelected) {
                   btnClasses +=

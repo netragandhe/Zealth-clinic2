@@ -153,7 +153,7 @@ export default function PatientCareTeam() {
                   <span className="text-[9px] text-slate-400 uppercase block font-bold">Email Address</span>
                   <span className="text-slate-700 dark:text-slate-300 truncate block"><MailOutlined className="mr-1 text-[#8C4BFF]" />{prac.email}</span>
                 </div>
-                <div className="col-span-2 mt-1">
+                <div className="sm:col-span-2 mt-1">
                   <span className="text-[9px] text-slate-400 uppercase block font-bold">Last Care Session Date</span>
                   <span className="text-slate-700 dark:text-slate-300">{prac.lastAppt}</span>
                 </div>
@@ -181,8 +181,7 @@ export default function PatientCareTeam() {
         onCancel={() => setMessageModalOpen(false)}
         title={<span className="font-bold text-slate-800 dark:text-white text-base flex items-center gap-2"><MessageOutlined className="text-[#8C4BFF]"/> Secure Message</span>}
         footer={null}
-        destroyOnHidden
-      >
+        destroyOnHidden style={{ maxWidth: '95vw' }}>
         <form onSubmit={submitMessage} className="space-y-4 pt-2">
           <div className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-100 dark:border-slate-800 mb-4 flex items-center gap-3">
             <Avatar src={selectedDoctor?.avatarUrl || selectedDoctor?.avatar || null} size={40} />

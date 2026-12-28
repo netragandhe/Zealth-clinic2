@@ -114,7 +114,7 @@ export default function SalesPipeline({ store, modalContext }) {
     <div className="space-y-6">
       
       {/* Title & Stats */}
-      <div className="flex justify-between items-center bg-white dark:bg-slate-900 p-5 border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 bg-white dark:bg-slate-900 p-5 border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm">
         <div>
           <span className="text-xs uppercase font-extrabold text-slate-400 tracking-wider block">Visual Pipeline Kanban Board</span>
           <p className="text-slate-400 text-xs m-0">Drag deal cards across stages, or use the click selector for quick movement.</p>
@@ -151,7 +151,7 @@ export default function SalesPipeline({ store, modalContext }) {
               }`}
             >
               {/* Header */}
-              <div className="flex justify-between items-center mb-3">
+              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-3">
                 <span className="text-xs font-black text-slate-750 dark:text-slate-350">{stage}</span>
                 <span className="text-[10px] bg-slate-200/50 dark:bg-slate-800 font-extrabold text-slate-500 dark:text-slate-400 px-2 py-0.5 rounded-full">
                   {items.length}
@@ -171,12 +171,12 @@ export default function SalesPipeline({ store, modalContext }) {
                     <span className="font-extrabold text-slate-800 dark:text-slate-200 text-xs block group-hover:text-[#8C4BFF] transition-colors">
                       {item.name}
                     </span>
-                    <div className="flex justify-between items-center mt-3 text-[10px] text-slate-440 dark:text-slate-400 font-semibold">
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mt-3 text-[10px] text-slate-440 dark:text-slate-400 font-semibold">
                       <span>{item.practitioners || 1} staff seats</span>
                       <span className="font-black text-[#8C4BFF]">${item.value}/mo</span>
                     </div>
 
-                    <div className="flex justify-between items-center mt-3 pt-3 border-t border-slate-50 dark:border-slate-800/60">
+                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mt-3 pt-3 border-t border-slate-50 dark:border-slate-800/60">
                       {getPriorityTag(item.value)}
                       
                       {/* Quick click fallback selector */}

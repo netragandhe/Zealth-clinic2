@@ -621,8 +621,7 @@ export default function PractitionerBilling({ patientId, clientPatient } = {}) {
                 columns={columns}
                 rowKey="id"
                 pagination={{ pageSize: 6 }}
-                className="bg-white dark:bg-slate-900"
-              />
+                className="bg-white dark:bg-slate-900" scroll={{ x: 'max-content' }} />
             </Card>
           </div>
 
@@ -653,7 +652,7 @@ export default function PractitionerBilling({ patientId, clientPatient } = {}) {
                   </Select>
                 </Form.Item>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Form.Item name="fundingType" label={<span className="text-xs font-semibold text-slate-500">Funding Type</span>} initialValue="NDIS">
                     <Select className="rounded-xl">
                       <Option value="NDIS">NDIS</Option>
@@ -748,7 +747,7 @@ export default function PractitionerBilling({ patientId, clientPatient } = {}) {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 bg-slate-50 dark:bg-slate-950/40 p-4 rounded-xl border border-slate-150 dark:border-slate-800 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 dark:bg-slate-950/40 p-4 rounded-xl border border-slate-150 dark:border-slate-800 text-xs">
               <div>
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Billed To</span>
                 <p className="font-extrabold text-sm text-slate-800 dark:text-white m-0">{previewInvoice.clientName || previewInvoice.patientName}</p>
@@ -761,8 +760,8 @@ export default function PractitionerBilling({ patientId, clientPatient } = {}) {
               </div>
             </div>
 
-            <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-              <table className="w-full text-xs">
+            <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto">
+              <table className="w-full min-w-[420px] text-xs">
                 <thead className="bg-slate-100 dark:bg-slate-800 text-slate-500 uppercase font-black text-[10px]">
                   <tr>
                     <th className="p-3 text-left">Service Item</th>
@@ -783,7 +782,7 @@ export default function PractitionerBilling({ patientId, clientPatient } = {}) {
             </div>
 
             <div className="flex justify-end">
-              <div className="w-64 space-y-1.5 text-xs bg-slate-50 dark:bg-slate-950/40 p-4 rounded-xl border border-slate-150 dark:border-slate-800">
+              <div className="w-full sm:w-64 space-y-1.5 text-xs bg-slate-50 dark:bg-slate-950/40 p-4 rounded-xl border border-slate-150 dark:border-slate-800">
                 <div className="flex justify-between text-slate-500">
                   <span>Subtotal:</span>
                   <span>${(parseFloat(previewInvoice.amount) || 0).toFixed(2)} AUD</span>
@@ -815,7 +814,7 @@ export default function PractitionerBilling({ patientId, clientPatient } = {}) {
         destroyOnHidden
       >
         <Form form={editForm} layout="vertical" onFinish={handleSaveEdit} className="pt-2">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Form.Item name="clientName" label={<span className="text-xs font-semibold text-slate-500">Client / Patient</span>} rules={[{ required: true }]}>
               <Input className="rounded-xl h-10 font-bold" />
             </Form.Item>
@@ -879,7 +878,7 @@ export default function PractitionerBilling({ patientId, clientPatient } = {}) {
             ))}
           </div>
 
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Form.Item name="amount" label={<span className="text-xs font-semibold text-slate-500">Total ($ AUD)</span>} rules={[{ required: true }]}>
               <InputNumber min={0} step={0.01} prefix="$" className="w-full rounded-xl h-10 font-black text-emerald-600 flex items-center" />
             </Form.Item>

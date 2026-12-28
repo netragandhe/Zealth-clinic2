@@ -353,7 +353,7 @@ export default function ClinicAdminDashboard({ store: propStore }) {
             </div>
 
           {customiseOpen && (
-            <div className="absolute right-0 top-full mt-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 z-50 w-[320px] p-5 shadow-xl space-y-5">
+            <div className="left-0 sm:left-auto sm:right-0 absolute top-full mt-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 z-50 w-[calc(100vw-2rem)] sm:w-[320px] max-w-[320px] p-5 shadow-xl space-y-5">
               <div>
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2">Dashboard Filters</span>
                 <div className="space-y-3">

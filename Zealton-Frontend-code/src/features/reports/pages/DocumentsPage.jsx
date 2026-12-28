@@ -887,7 +887,7 @@ startxref
             </Select>
           </Form.Item>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Form.Item
               name="type"
               label={<span className="text-xs font-semibold text-slate-500">Category Tag</span>}
@@ -985,7 +985,7 @@ startxref
 
             {/* Recipient Category Selector */}
             <Form.Item label={<span className="text-xs font-semibold text-slate-500">Select Recipient Target</span>}>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={() => handleRecipientTypeChange('client')}
@@ -1036,7 +1036,7 @@ startxref
             )}
 
             {/* Recipient Name & Confirmed Email Address */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item
                 name="recipientName"
                 label={<span className="text-xs font-semibold text-slate-500">Recipient Name</span>}
@@ -1158,14 +1158,14 @@ startxref
                     <iframe
                       src={previewUrl}
                       title={selectedDoc.name}
-                      className="w-full h-[420px] rounded-xl border-none bg-white"
+                      className="w-full h-[280px] sm:h-[420px] rounded-xl border-none bg-white"
                     />
                   )
                 }
 
                 if (selectedDoc.content) {
                   return (
-                    <div className="w-full bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 max-h-[420px] overflow-y-auto shadow-sm">
+                    <div className="w-full bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 max-h-[280px] sm:h-[420px] overflow-y-auto shadow-sm">
                       <pre className="whitespace-pre-wrap font-sans text-xs text-slate-700 dark:text-slate-200 leading-relaxed m-0">
                         {selectedDoc.content}
                       </pre>
@@ -1206,11 +1206,10 @@ startxref
         footer={null}
         destroyOnHidden
         width={620}
-        className="rounded-2xl overflow-hidden"
-      >
+        className="rounded-2xl overflow-hidden" style={{ maxWidth: '95vw' }}>
         {selectedDoc && (
           <div className="space-y-6 mt-4 font-sans">
-            <div className="grid grid-cols-2 gap-x-6 gap-y-4 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-xs">
               <div>
                 <span className="text-slate-400 uppercase tracking-wider block font-bold text-[9px]">Document Name</span>
                 <span className="font-extrabold text-slate-800 dark:text-white mt-1 block select-all">{selectedDoc.name}</span>
@@ -1258,7 +1257,7 @@ startxref
             {/* Document operations */}
             <div className="border-t border-slate-100 dark:border-slate-800 pt-6">
               <span className="text-slate-400 uppercase tracking-wider block font-bold text-[10px] mb-3">Document Actions</span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-4 gap-3">
                 <Button 
                   icon={<SendOutlined />} 
                   onClick={() => {
@@ -1340,7 +1339,7 @@ startxref
             </Select>
           </Form.Item>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Form.Item
               name="type"
               label={<span className="text-xs font-semibold text-slate-500">Category Tag</span>}

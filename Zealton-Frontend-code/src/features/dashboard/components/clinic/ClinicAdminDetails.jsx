@@ -106,7 +106,7 @@ export default function ClinicAdminDetails() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center mb-2">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-2">
         <div>
           <h1 className="text-2xl font-extrabold text-slate-800 dark:text-white m-0 flex items-center gap-2">
             <ShopOutlined className="text-[#8C4BFF]" /> Clinic Profile & Details
@@ -132,12 +132,12 @@ export default function ClinicAdminDetails() {
             {/* Main Info */}
             <Card className="lg:col-span-2 border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm dark:bg-slate-900" title={<span className="font-extrabold text-sm text-slate-700 dark:text-slate-200">General Information</span>}>
               <Row gutter={16}>
-                <Col span={12}>
+                <Col xs={24} sm={12}>
                   <Form.Item label={<span className="text-xs font-bold text-slate-500">Clinic Name</span>} name="clinicName" rules={[{ required: true, message: 'Clinic name is required' }]}>
                     <Input className="rounded-lg bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 h-10 font-semibold" placeholder="Enter clinic name" />
                   </Form.Item>
                 </Col>
-                <Col span={12}>
+                <Col xs={24} sm={12}>
                   <Form.Item label={<span className="text-xs font-bold text-slate-500">ABN / Tax ID</span>} name="abn">
                     <Input className="rounded-lg bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 h-10 font-semibold" placeholder="Enter ABN / Tax ID" />
                   </Form.Item>
@@ -152,17 +152,17 @@ export default function ClinicAdminDetails() {
               <h4 className="font-extrabold text-sm text-slate-700 dark:text-slate-200 mb-4">Contact Details</h4>
               
               <Row gutter={16}>
-                <Col span={8}>
+                <Col xs={24} sm={8}>
                   <Form.Item label={<span className="text-xs font-bold text-slate-500">Phone Number</span>} name="phone">
                     <Input prefix={<PhoneOutlined className="text-slate-400 mr-1" />} className="rounded-lg bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 h-10 font-semibold" placeholder="Phone" />
                   </Form.Item>
                 </Col>
-                <Col span={8}>
+                <Col xs={24} sm={8}>
                   <Form.Item label={<span className="text-xs font-bold text-slate-500">Support Email</span>} name="email">
                     <Input prefix={<MailOutlined className="text-slate-400 mr-1" />} className="rounded-lg bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 h-10 font-semibold" placeholder="Email" />
                   </Form.Item>
                 </Col>
-                <Col span={8}>
+                <Col xs={24} sm={8}>
                   <Form.Item label={<span className="text-xs font-bold text-slate-500">Website URL</span>} name="website">
                     <Input prefix={<GlobalOutlined className="text-slate-400 mr-1" />} className="rounded-lg bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 h-10 font-semibold" placeholder="Website" />
                   </Form.Item>

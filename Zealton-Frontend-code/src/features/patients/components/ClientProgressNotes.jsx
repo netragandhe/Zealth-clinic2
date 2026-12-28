@@ -1139,7 +1139,7 @@ export default function ClientProgressNotes({ patientId: embeddedPatientId = nul
             </div>
 
             {/* Bottom Footer Actions */}
-            <div className="flex justify-end items-center gap-3 pt-3 border-t border-slate-150 dark:border-slate-850 select-none">
+            <div className="flex flex-wrap justify-end items-center gap-2 sm:gap-3 pt-3 border-t border-slate-150 dark:border-slate-850 select-none">
               {isNoteFinal ? (
                 <Button 
                   onClick={() => {
@@ -1223,8 +1223,7 @@ export default function ClientProgressNotes({ patientId: embeddedPatientId = nul
             marginBottom: '16px'
           }
         }}
-        closeIcon={<CloseCircleOutlined className="text-slate-300 hover:text-slate-500 text-lg transition-colors mt-1" />}
-      >
+        closeIcon={<CloseCircleOutlined className="text-slate-300 hover:text-slate-500 text-lg transition-colors mt-1" />} style={{ maxWidth: '95vw' }}>
         <div className="space-y-4">
           <div className="flex items-center gap-2 mb-4 px-2">
             <div className="px-3 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 cursor-pointer hover:bg-slate-50 dark:bg-slate-800">

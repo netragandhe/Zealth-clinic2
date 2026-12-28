@@ -741,7 +741,7 @@ export default function PractitionerConsultation({ patientId: propPatientId, cli
         return (
           <div className="p-4 bg-blue-50/50 dark:bg-slate-950/40 border border-blue-100 dark:border-slate-800 rounded-2xl space-y-4">
             <h5 className="font-extrabold text-xs text-blue-500 uppercase tracking-wider">Joint Mobilisation & Spine Alignment Checks</h5>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item name="rangeOfMotion" label={<span className="text-[11px] font-bold text-slate-500">Active ROM limitation</span>}>
                 <Input placeholder="e.g. Lumbar Flexion 60 deg, Extension limited" className="rounded-xl" />
               </Form.Item>
@@ -749,7 +749,7 @@ export default function PractitionerConsultation({ patientId: propPatientId, cli
                 <Input placeholder="e.g. Local L4-L5 vertebrae tenderness" className="rounded-xl" />
               </Form.Item>
             </div>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <Form.Item name="muscleStrength" label={<span className="text-[11px] font-bold text-slate-500">Muscle Testing (0-5)</span>}>
                 <Input placeholder="e.g. Left quad 4/5" className="rounded-xl" />
               </Form.Item>
@@ -766,7 +766,7 @@ export default function PractitionerConsultation({ patientId: propPatientId, cli
         return (
           <div className="p-4 bg-purple-50/50 dark:bg-slate-950/40 border border-purple-100 dark:border-slate-800 rounded-2xl space-y-4">
             <h5 className="font-extrabold text-xs text-purple-600 uppercase tracking-wider">Functional Capacity Assessment (NDIS Focus)</h5>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item name="adlRestricted" label={<span className="text-[11px] font-bold text-slate-500">Activities of Daily Living (ADLs) Restrictions</span>}>
                 <Input placeholder="e.g. Needs physical assistance for shower & dressing" className="rounded-xl" />
               </Form.Item>
@@ -774,7 +774,7 @@ export default function PractitionerConsultation({ patientId: propPatientId, cli
                 <Input placeholder="e.g. Over-toilet frame, shower chair, front rails" className="rounded-xl" />
               </Form.Item>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item name="homeModifications" label={<span className="text-[11px] font-bold text-slate-500">Home Modifications Required</span>}>
                 <Input placeholder="e.g. Ramp installation for front entrance" className="rounded-xl" />
               </Form.Item>
@@ -788,7 +788,7 @@ export default function PractitionerConsultation({ patientId: propPatientId, cli
         return (
           <div className="p-4 bg-amber-50/50 dark:bg-slate-950/40 border border-amber-100 dark:border-slate-800 rounded-2xl space-y-4">
             <h5 className="font-extrabold text-xs text-amber-600 uppercase tracking-wider">Mental Health Indicators & Cognitive Parameters</h5>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item name="moodAffect" label={<span className="text-[11px] font-bold text-slate-500">Mood and Affect</span>}>
                 <Input placeholder="e.g. Anxious mood, flat affect" className="rounded-xl" />
               </Form.Item>
@@ -796,7 +796,7 @@ export default function PractitionerConsultation({ patientId: propPatientId, cli
                 <Input placeholder="e.g. 7 out of 10" className="rounded-xl" />
               </Form.Item>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item name="cognitiveDistortions" label={<span className="text-[11px] font-bold text-slate-500">Observed Cognitive Distortions</span>}>
                 <Input placeholder="e.g. Catastrophizing, all-or-nothing thinking" className="rounded-xl" />
               </Form.Item>
@@ -810,7 +810,7 @@ export default function PractitionerConsultation({ patientId: propPatientId, cli
         return (
           <div className="p-4 bg-emerald-50/50 dark:bg-slate-950/40 border border-emerald-100 dark:border-slate-800 rounded-2xl space-y-4">
             <h5 className="font-extrabold text-xs text-emerald-600 uppercase tracking-wider">Speech & Language Scoring Logs</h5>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item name="articulationScore" label={<span className="text-[11px] font-bold text-slate-500">Articulation Card accuracy</span>}>
                 <Input placeholder="e.g. Named 8/10 items, difficulty with sibilants" className="rounded-xl" />
               </Form.Item>
@@ -818,7 +818,7 @@ export default function PractitionerConsultation({ patientId: propPatientId, cli
                 <Input placeholder="e.g. Clean swallow test with thin liquids" className="rounded-xl" />
               </Form.Item>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item name="receptiveLanguage" label={<span className="text-[11px] font-bold text-slate-500">Receptive Language scoring</span>}>
                 <Input placeholder="e.g. Followed 3-step directions with minimal prompts" className="rounded-xl" />
               </Form.Item>
@@ -832,7 +832,7 @@ export default function PractitionerConsultation({ patientId: propPatientId, cli
         return (
           <div className="p-4 bg-teal-50/50 dark:bg-slate-950/40 border border-teal-100 dark:border-slate-800 rounded-2xl space-y-4">
             <h5 className="font-extrabold text-xs text-teal-600 uppercase tracking-wider">Cardiac & Rehabilitation Parameters</h5>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item name="restingHeartRate" label={<span className="text-[11px] font-bold text-slate-500">Resting Heart Rate / BP</span>}>
                 <Input placeholder="e.g. 72 bpm, BP 120/80" className="rounded-xl" />
               </Form.Item>
@@ -840,7 +840,7 @@ export default function PractitionerConsultation({ patientId: propPatientId, cli
                 <Input placeholder="e.g. RPE 13 (somewhat hard) at 60W load" className="rounded-xl" />
               </Form.Item>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item name="aerobicCapacity" label={<span className="text-[11px] font-bold text-slate-500">Aerobic Workout limitations</span>}>
                 <Input placeholder="e.g. Fatigue onset after 10 mins treadmill walking" className="rounded-xl" />
               </Form.Item>
@@ -854,7 +854,7 @@ export default function PractitionerConsultation({ patientId: propPatientId, cli
         return (
           <div className="p-4 bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 rounded-2xl">
             <h5 className="font-extrabold text-xs text-slate-600 uppercase tracking-wider">General Health physical assessment</h5>
-            <div className="grid grid-cols-2 gap-4 mt-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
               <Form.Item name="clinicalSymptoms" label={<span className="text-[11px] font-bold text-slate-500">Chief complaints / symptoms</span>}>
                 <Input placeholder="Enter details..." className="rounded-xl" />
               </Form.Item>
@@ -1041,7 +1041,7 @@ export default function PractitionerConsultation({ patientId: propPatientId, cli
             </div>
 
             {/* Copy Actions */}
-            <div className="grid grid-cols-2 gap-2 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
               <Button
                 onClick={handleCopyPrevious}
                 icon={<CopyOutlined />}
@@ -1393,8 +1393,7 @@ export default function PractitionerConsultation({ patientId: propPatientId, cli
             marginBottom: '16px'
           }
         }}
-        closeIcon={<CloseCircleOutlined className="text-slate-300 hover:text-slate-500 text-lg transition-colors mt-1" />}
-      >
+        closeIcon={<CloseCircleOutlined className="text-slate-300 hover:text-slate-500 text-lg transition-colors mt-1" />} style={{ maxWidth: '95vw' }}>
         <div className="space-y-4">
           <div className="flex items-center gap-2 mb-4 px-2">
             <div className="px-3 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 cursor-pointer hover:bg-slate-50 dark:bg-slate-800">

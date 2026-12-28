@@ -155,7 +155,7 @@ export default function PaymentTermsPage() {
       </div>
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
         <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex items-center gap-4">
           <div className="w-10 h-10 rounded-xl bg-[#8C4BFF] flex items-center justify-center text-white"><CreditCardOutlined /></div>
           <div>
@@ -206,12 +206,11 @@ export default function PaymentTermsPage() {
           columns={columns}
           rowKey="id"
           className="border-none"
-          pagination={{ pageSize: 10, itemRender, showTotal: (total, range) => <span className="text-slate-400 font-bold text-xs">Showing {range[0]}-{range[1]} of {total}</span> }}
-        />
+          pagination={{ pageSize: 10, itemRender, showTotal: (total, range) => <span className="text-slate-400 font-bold text-xs">Showing {range[0]}-{range[1]} of {total}</span> }} scroll={{ x: 'max-content' }} />
       </div>
 
       {/* Add/Edit Modal */}
-      <Modal open={modalOpen} onCancel={() => setModalOpen(false)} footer={null} destroyOnHidden width={440} className="documents-modal">
+      <Modal open={modalOpen} onCancel={() => setModalOpen(false)} footer={null} destroyOnHidden width={440} className="documents-modal" style={{ maxWidth: '95vw' }}>
         <div className="mb-5">
           <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 m-0">{modalMode === 'add' ? 'Add Payment Term' : 'Edit Payment Term'}</h2>
           <p className="text-slate-400 text-xs mt-1">Define the term name, due days, and a short description.</p>

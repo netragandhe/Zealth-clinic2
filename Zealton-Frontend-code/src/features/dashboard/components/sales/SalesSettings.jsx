@@ -121,7 +121,7 @@ export default function SalesSettings({ store: propStore }) {
             <h3 className="text-xs font-bold text-[#8C4BFF] uppercase tracking-wider m-0">Account Profile Information</h3>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Form.Item name="name" label={<span className="text-slate-500 font-bold text-[11px] uppercase tracking-wider">Full Name</span>} rules={[{ required: true, message: 'Name is required' }]}>
               <Input className="rounded-xl h-10 border-slate-200 dark:border-slate-700 dark:bg-slate-950" />
             </Form.Item>
@@ -130,7 +130,7 @@ export default function SalesSettings({ store: propStore }) {
             </Form.Item>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Form.Item name="phone" label={<span className="text-slate-500 font-bold text-[11px] uppercase tracking-wider">Mobile Number</span>}>
               <Input className="rounded-xl h-10 border-slate-200 dark:border-slate-700 dark:bg-slate-950" />
             </Form.Item>
@@ -209,7 +209,7 @@ export default function SalesSettings({ store: propStore }) {
             <Input.Password className="rounded-xl h-10 border-slate-200 dark:border-slate-700 dark:bg-slate-950" placeholder="Enter current password" />
           </Form.Item>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Form.Item
               name="newPassword"
               label={<span className="text-slate-500 font-bold text-[11px] uppercase tracking-wider">New Password</span>}

@@ -987,14 +987,14 @@ function PractitionerSettingsPageInner({ store, navigate, userRole }) {
                             <div>
                               <h4 className="font-semibold text-sm mb-3 mt-4">Provider numbers</h4>
                               <div className="bg-slate-50 dark:bg-slate-950/20 border border-slate-200 dark:border-slate-800 rounded-lg p-4 mb-4">
-                                <div className="grid grid-cols-12 gap-4 mb-3 font-bold text-xs text-slate-500 uppercase">
+                                <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-3 font-bold text-xs text-slate-500 uppercase">
                                   <div className="col-span-3">Type</div>
                                   <div className="col-span-4">Number</div>
                                   <div className="col-span-4">Location</div>
                                   <div className="col-span-1"></div>
                                 </div>
                                 {providerNumbers.map(row => (
-                                  <div key={row.id} className="grid grid-cols-12 gap-4 items-center mb-3">
+                                  <div key={row.id} className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center mb-3">
                                     <div className="col-span-3">
                                       <Input defaultValue={row.type} className="rounded-lg" />
                                     </div>
@@ -1133,8 +1133,7 @@ function PractitionerSettingsPageInner({ store, navigate, userRole }) {
                           open={bodyChartModalOpen}
                           onCancel={() => setBodyChartModalOpen(false)}
                           footer={null}
-                          destroyOnHidden
-                        >
+                          destroyOnHidden style={{ maxWidth: '95vw' }}>
                           <form onSubmit={handleAddBodyChartTemplate} className="space-y-4 pt-3">
                             <div>
                               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Template Name *</label>
@@ -1334,8 +1333,7 @@ function PractitionerSettingsPageInner({ store, navigate, userRole }) {
                             }
                           ]}
                           pagination={{ pageSize: 5 }}
-                          className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm"
-                        />
+                          className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm" scroll={{ x: 'max-content' }} />
 
                         {/* Modal to record/test new login log */}
                         <Modal
@@ -1343,8 +1341,7 @@ function PractitionerSettingsPageInner({ store, navigate, userRole }) {
                           open={recordLoginModalOpen}
                           onCancel={() => { recordLoginForm.resetFields(); setRecordLoginModalOpen(false); }}
                           footer={null}
-                          destroyOnHidden
-                        >
+                          destroyOnHidden style={{ maxWidth: '95vw' }}>
                           <Form
                             form={recordLoginForm}
                             layout="vertical"
@@ -1544,8 +1541,7 @@ function PractitionerSettingsPageInner({ store, navigate, userRole }) {
                             }
                           ]}
                           pagination={false}
-                          className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden"
-                        />
+                          className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden" scroll={{ x: 'max-content' }} />
                       </div>
                     ) 
                   }
@@ -1893,8 +1889,7 @@ function PractitionerSettingsPageInner({ store, navigate, userRole }) {
               open={addIntegrationModalOpen}
               onCancel={() => { addIntegrationForm.resetFields(); setAddIntegrationModalOpen(false); }}
               footer={null}
-              destroyOnHidden
-            >
+              destroyOnHidden style={{ maxWidth: '95vw' }}>
               <Form
                 form={addIntegrationForm}
                 layout="vertical"
@@ -2073,8 +2068,7 @@ function PractitionerSettingsPageInner({ store, navigate, userRole }) {
                       </Space>
                     ),
                   },
-                ]}
-              />
+                ]} scroll={{ x: 'max-content' }} />
             </div>
 
             {/* Form Modal */}
@@ -2084,8 +2078,7 @@ function PractitionerSettingsPageInner({ store, navigate, userRole }) {
               footer={null}
               destroyOnHidden
               width={680}
-              title={<span className="font-extrabold text-base text-slate-800 dark:text-slate-200">{editingForm ? 'Edit Form Template' : 'Create Form Template'}</span>}
-            >
+              title={<span className="font-extrabold text-base text-slate-800 dark:text-slate-200">{editingForm ? 'Edit Form Template' : 'Create Form Template'}</span>} style={{ maxWidth: '95vw' }}>
               <Form
                 layout="vertical"
                 form={formEdit}
@@ -2293,8 +2286,7 @@ function PractitionerSettingsPageInner({ store, navigate, userRole }) {
                       </Space>
                     ),
                   },
-                ]}
-              />
+                ]} scroll={{ x: 'max-content' }} />
             </div>
 
             {/* Letter Modal */}
@@ -2304,8 +2296,7 @@ function PractitionerSettingsPageInner({ store, navigate, userRole }) {
               footer={null}
               destroyOnHidden
               width={750}
-              title={<span className="font-extrabold text-base text-slate-800 dark:text-slate-200">{editingLetter ? 'Edit Letter Template' : 'Create Letter Template'}</span>}
-            >
+              title={<span className="font-extrabold text-base text-slate-800 dark:text-slate-200">{editingLetter ? 'Edit Letter Template' : 'Create Letter Template'}</span>} style={{ maxWidth: '95vw' }}>
               <Form
                 layout="vertical"
                 form={letterEdit}
@@ -2548,8 +2539,7 @@ function PractitionerSettingsPageInner({ store, navigate, userRole }) {
               footer={null}
               destroyOnHidden
               width={400}
-              title={<span className="font-bold text-slate-800 dark:text-slate-200">Create Note Template</span>}
-            >
+              title={<span className="font-bold text-slate-800 dark:text-slate-200">Create Note Template</span>} style={{ maxWidth: '95vw' }}>
               <Form
                 layout="vertical"
                 onFinish={async (values) => {
@@ -2863,8 +2853,7 @@ function PractitionerSettingsPageInner({ store, navigate, userRole }) {
                       </Space>
                     ),
                   },
-                ]}
-              />
+                ]} scroll={{ x: 'max-content' }} />
             </div>
 
             {/* Service Modal */}
@@ -2874,8 +2863,7 @@ function PractitionerSettingsPageInner({ store, navigate, userRole }) {
               footer={null}
               destroyOnHidden
               width={520}
-              title={<span className="font-bold text-slate-800 dark:text-slate-200">{editingService ? 'Edit Service' : 'Add Service'}</span>}
-            >
+              title={<span className="font-bold text-slate-800 dark:text-slate-200">{editingService ? 'Edit Service' : 'Add Service'}</span>} style={{ maxWidth: '95vw' }}>
               <Form
                 layout="vertical"
                 form={serviceForm}
@@ -3052,8 +3040,7 @@ function PractitionerSettingsPageInner({ store, navigate, userRole }) {
                         </Space>
                       ),
                     },
-                  ]}
-                />
+                  ]} scroll={{ x: 'max-content' }} />
               </div>
             </Card>
           </div>
@@ -3149,8 +3136,7 @@ function PractitionerSettingsPageInner({ store, navigate, userRole }) {
                       </Space>
                     ),
                   },
-                ]}
-              />
+                ]} scroll={{ x: 'max-content' }} />
             </div>
 
             {/* Tag Modal */}
@@ -3160,8 +3146,7 @@ function PractitionerSettingsPageInner({ store, navigate, userRole }) {
               footer={null}
               destroyOnHidden
               width={400}
-              title={<span className="font-bold text-slate-800 dark:text-slate-200">{editingTag ? 'Edit Tag' : 'Create Tag'}</span>}
-            >
+              title={<span className="font-bold text-slate-800 dark:text-slate-200">{editingTag ? 'Edit Tag' : 'Create Tag'}</span>} style={{ maxWidth: '95vw' }}>
               <Form
                 layout="vertical"
                 form={tagForm}
@@ -3656,8 +3641,7 @@ function PractitionerSettingsPageInner({ store, navigate, userRole }) {
                       )
                     },
                   },
-                ]}
-              />
+                ]} scroll={{ x: 'max-content' }} />
             </div>
           </div>
         )
@@ -3712,7 +3696,7 @@ function PractitionerSettingsPageInner({ store, navigate, userRole }) {
           </div>
 
           {/* Main Tab Content */}
-          <div className="flex-1 p-6 lg:p-8 overflow-y-auto">
+          <div className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-y-auto">
             {renderTabContent()}
           </div>
         </div>
@@ -3773,8 +3757,7 @@ function PractitionerSettingsPageInner({ store, navigate, userRole }) {
                   dataIndex: 'message',
                   render: (msg) => <span className="text-slate-700 dark:text-slate-300 font-semibold text-xs leading-relaxed">{msg}</span>,
                 },
-              ]}
-            />
+              ]} scroll={{ x: 'max-content' }} />
           </div>
         </div>
       </Modal>

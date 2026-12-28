@@ -990,7 +990,7 @@ Issued By: ZealthOS Head Admin Platform
                   placeholder="Search invoice ID..."
                   value={invoiceSearch}
                   onChange={e => setInvoiceSearch(e.target.value)}
-                  className="w-48 rounded-xl h-10 border-slate-200 dark:border-slate-850 dark:bg-slate-900"
+                  className="w-full sm:w-48 rounded-xl h-10 border-slate-200 dark:border-slate-850 dark:bg-slate-900"
                   prefix={<SearchOutlined className="text-slate-400 mr-1" />}
                 />
                 <Select value={invoiceStatusFilter} onChange={setInvoiceStatusFilter} className="min-w-28 rounded-xl h-10">
@@ -1061,8 +1061,7 @@ Issued By: ZealthOS Head Admin Platform
                       </Button>
                     )
                   }
-                ]}
-              />
+                ]} scroll={{ x: 'max-content' }} />
             </div>
           </Card>
         )}
@@ -1075,7 +1074,7 @@ Issued By: ZealthOS Head Admin Platform
               </div>
 
               {/* Counts grid */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                 {[
                   { label: 'Open', count: String(liveTickets.filter(t => t.status === 'Open' || t.status === 'New').length || 1), color: 'text-amber-600' },
                   { label: 'In progress', count: String(liveTickets.filter(t => t.status === 'In Progress').length || 0), color: 'text-blue-500' },
@@ -1237,8 +1236,7 @@ Issued By: ZealthOS Head Admin Platform
           onCancel={() => { setAnnouncementOpen(false); setAnnouncementText(''); }}
           title={<span className="font-bold text-slate-805 dark:text-white text-base">Broadcast Announcement</span>}
           footer={null}
-          destroyOnHidden
-        >
+          destroyOnHidden style={{ maxWidth: '95vw' }}>
           <div className="space-y-4">
             <p className="text-slate-455 dark:text-slate-400 text-[11px] font-semibold m-0">Send an immediate in-app broadcast alert to all practitioners and administrators at {selectedClinic.name}.</p>
             <Input.TextArea
@@ -1261,8 +1259,7 @@ Issued By: ZealthOS Head Admin Platform
           onCancel={() => setUpgradeOpen(false)}
           title={<span className="font-bold text-slate-805 dark:text-white text-base">Modify Subscription Plan</span>}
           footer={null}
-          destroyOnHidden
-        >
+          destroyOnHidden style={{ maxWidth: '95vw' }}>
           <div className="space-y-4">
             <p className="text-slate-455 dark:text-slate-400 text-[11px] font-semibold m-0">Change subscription level for {selectedClinic.name}. Billing amounts will adjust automatically.</p>
 
@@ -1506,8 +1503,7 @@ Issued By: ZealthOS Head Admin Platform
             <h2 className="text-base font-bold text-slate-805 dark:text-white m-0 tracking-tight">Add clinic</h2>
             <p className="text-slate-455 dark:text-slate-400 text-[11px] font-medium mt-0.5">Enter clinic details.</p>
           </div>
-        }
-      >
+        } style={{ maxWidth: '95vw' }}>
         <Form
           form={form}
           layout="vertical"
@@ -1523,7 +1519,7 @@ Issued By: ZealthOS Head Admin Platform
             <Input placeholder="e.g. Zoya Clinic" className="rounded-xl h-10" />
           </Form.Item>
 
-          <div className="grid grid-cols-2 gap-3 mb-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-1">
             <Form.Item
               name="contact"
               label={<span className="text-slate-550 dark:text-slate-300 font-bold text-[11px]">Contact *</span>}
@@ -1543,7 +1539,7 @@ Issued By: ZealthOS Head Admin Platform
             </Form.Item>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 mb-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-1">
             <Form.Item
               name="contactPerson"
               label={<span className="text-slate-555 dark:text-slate-300 font-bold text-[11px]">Contact person *</span>}
@@ -1562,7 +1558,7 @@ Issued By: ZealthOS Head Admin Platform
             </Form.Item>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 mb-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-1">
             <Form.Item
               name="country"
               label={<span className="text-slate-555 dark:text-slate-300 font-bold text-[11px]">Country *</span>}
@@ -1582,7 +1578,7 @@ Issued By: ZealthOS Head Admin Platform
             </Form.Item>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 mb-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-1">
             <Form.Item
               name="salesperson"
               label={<span className="text-slate-555 dark:text-slate-300 font-bold text-[11px]">Assigned salesperson *</span>}
@@ -1602,7 +1598,7 @@ Issued By: ZealthOS Head Admin Platform
             </Form.Item>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 mb-1">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-1">
             <Form.Item
               name="staffCount"
               label={<span className="text-slate-555 dark:text-slate-300 font-bold text-[11px]">Staff count *</span>}
@@ -1631,7 +1627,7 @@ Issued By: ZealthOS Head Admin Platform
             </Form.Item>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 mb-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
             <Form.Item
               name="tier"
               label={<span className="text-slate-555 dark:text-slate-300 font-bold text-[11px]">Package *</span>}

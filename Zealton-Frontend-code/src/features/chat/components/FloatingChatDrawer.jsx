@@ -36,6 +36,27 @@ export default function FloatingChatDrawer() {
     }
   }
 
+  const clampPosition = (pos) => {
+    if (typeof window === 'undefined') return pos
+    const maxRight = 16
+    const maxLeft = -(window.innerWidth - 80)
+    const maxBottom = 60
+    const maxTop = -(window.innerHeight - 140)
+    return {
+      x: Math.max(maxLeft, Math.min(maxRight, pos.x)),
+      y: Math.max(maxTop, Math.min(maxBottom, pos.y)),
+    }
+  }
+
+  useEffect(() => {
+    const handleResize = () => {
+      setPosition(prev => clampPosition(prev))
+    }
+    handleResize()
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
   useEffect(() => {
     const handleMouseMove = (e) => {
       if (!isDragging) return
@@ -46,10 +67,10 @@ export default function FloatingChatDrawer() {
         dragStartRef.current.moved = true
       }
 
-      const newPos = {
+      const newPos = clampPosition({
         x: dragStartRef.current.posX + deltaX,
         y: dragStartRef.current.posY + deltaY,
-      }
+      })
       setPosition(newPos)
       try {
         localStorage.setItem('zealth_chat_widget_pos', JSON.stringify(newPos))
@@ -106,8 +127,10 @@ export default function FloatingChatDrawer() {
         style={{
           transform: `translate(${position.x}px, ${position.y}px)`,
           touchAction: 'none',
+          bottom: 'calc(6.25rem + env(safe-area-inset-bottom))',
+          right: 'calc(1rem + env(safe-area-inset-right))',
         }}
-        className="fixed bottom-32 right-6 md:bottom-24 z-40 select-none cursor-grab active:cursor-grabbing"
+        className="fixed z-40 select-none cursor-grab active:cursor-grabbing"
         onMouseDown={handleMouseDown}
       >
         {isCollapsed ? (
@@ -164,12 +187,12 @@ export default function FloatingChatDrawer() {
       {/* Slide-in Live Chat Drawer */}
       <Drawer
         title={
-          <div className="flex items-center justify-between w-full pr-4">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="font-extrabold text-sm text-slate-800 dark:text-white">ZealthOS Live Chat Widget</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 w-full pr-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+              <span className="font-extrabold text-sm text-slate-800 dark:text-white truncate">ZealthOS Live Chat Widget</span>
             </div>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#8C4BFF]/10 text-[#8C4BFF] font-bold">
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#8C4BFF]/10 text-[#8C4BFF] font-bold shrink-0 whitespace-nowrap">
               Real-time Active
             </span>
           </div>
@@ -178,7 +201,7 @@ export default function FloatingChatDrawer() {
         size={780}
         onClose={() => setOpen(false)}
         open={open}
-        styles={{ body: { padding: 0, overflow: 'hidden' } }}
+        styles={{ wrapper: { maxWidth: '100vw' }, body: { padding: 0, overflow: 'hidden' } }}
         className="dark:bg-slate-900"
       >
         {open && <UniversalLiveChat isDrawer={true} />}

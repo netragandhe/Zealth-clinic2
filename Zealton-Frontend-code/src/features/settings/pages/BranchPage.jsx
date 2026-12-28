@@ -413,20 +413,19 @@ export default function BranchPage() {
       </button>
       
       {/* Header Controls */}
-      <div className="flex justify-between items-center gap-4">
+      <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4">
         <div>
           <h1 className="text-3xl font-extrabold text-[#0E1B33] dark:text-white m-0">Branch manage</h1>
           <p className="text-slate-400 text-xs mt-1 font-semibold">Manage your branches</p>
         </div>
         
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Input
             placeholder="Search here"
             prefix={<SearchOutlined className="text-slate-400 mr-1.5" />}
             value={searchText}
             onChange={e => setSearchText(e.target.value)}
-            className="w-56 h-10 border-slate-200 rounded-xl"
-            style={{ width: 230 }}
+            className="h-10 border-slate-200 rounded-xl w-full sm:w-[230px]"
           />
 
           <Select
@@ -470,8 +469,7 @@ export default function BranchPage() {
             },
             style: { cursor: 'pointer' }
           })}
-          className="border-none"
-        />
+          className="border-none" scroll={{ x: 'max-content' }} />
       </div>
     </div>
   )

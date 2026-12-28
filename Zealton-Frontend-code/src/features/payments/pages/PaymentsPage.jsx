@@ -287,9 +287,9 @@ export default function PaymentsPage() {
   const isFullyPaidByThis = selectedInvoice && parsedPayAmount >= invCurrentDue && invCurrentDue > 0
 
   return (
-    <div className="w-full h-full bg-white dark:bg-slate-900 p-8">
+    <div className="w-full h-full bg-white dark:bg-slate-900 p-4 sm:p-6 md:p-8">
       {/* Header */}
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
         <div>
           <h1 className="text-[28px] font-bold text-[#202020] dark:text-white m-0">Payments</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -307,7 +307,7 @@ export default function PaymentsPage() {
       </div>
 
       {/* Search Bar */}
-      <div className="flex gap-2 mb-6">
+      <div className="flex flex-col sm:flex-row gap-2 mb-6">
         <Input
           placeholder="Search by client name, receipt #, or invoice reference..."
           value={search} 
@@ -325,7 +325,7 @@ export default function PaymentsPage() {
       </div>
 
       {/* Table */}
-      <div className="border border-[#e8e8e8] dark:border-slate-700 rounded-xl overflow-hidden shadow-sm">
+      <div className="border border-[#e8e8e8] dark:border-slate-700 rounded-xl overflow-x-auto shadow-sm">
         <Table
           dataSource={filtered} 
           columns={columns} 
@@ -388,8 +388,7 @@ export default function PaymentsPage() {
             showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`,
             placement: ['bottomRight']
           }}
-          className="payments-table custom-pagination-table"
-        />
+          className="payments-table custom-pagination-table" scroll={{ x: 'max-content' }} />
       </div>
 
       <style>{`
@@ -438,8 +437,7 @@ export default function PaymentsPage() {
         footer={null}
         width={640}
         destroyOnHidden
-        className="rounded-2xl"
-      >
+        className="rounded-2xl" style={{ maxWidth: '95vw' }}>
         <Form 
           form={form} 
           layout="vertical" 

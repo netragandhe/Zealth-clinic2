@@ -1126,7 +1126,7 @@ export default function ClientProfilePage() {
               <Input className="rounded-xl h-10 bg-[#F1F5F9]/50 border-slate-200" />
             </Form.Item>
           </div>
-          <div className="grid grid-cols-3 md:col-span-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 md:col-span-2 gap-4">
             <Form.Item name="city" label={<span className="text-slate-500 font-semibold text-xs">Suburb</span>}>
               <Input className="rounded-xl h-10 bg-[#F1F5F9]/50 border-slate-200" />
             </Form.Item>
@@ -1911,8 +1911,7 @@ export default function ClientProfilePage() {
           rowKey="id"
           loading={documentsLoading}
           pagination={false}
-          className="bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm"
-        />
+          className="bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm" scroll={{ x: 'max-content' }} />
 
         {/* Upload Modal */}
         <Modal
@@ -1936,7 +1935,7 @@ export default function ClientProfilePage() {
               <Input placeholder="e.g. Brain MRI Radiology Report.pdf" className="rounded-xl h-10" />
             </Form.Item>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item
                 name="docType"
                 label={<span className="text-xs font-semibold text-slate-500">Category Tag</span>}
@@ -2006,7 +2005,7 @@ export default function ClientProfilePage() {
                 <Tag color="purple" className="font-bold uppercase text-[9px] border-none m-0">Ready to Send</Tag>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Form.Item
                   name="recipientName"
                   label={<span className="text-xs font-semibold text-slate-500">Recipient Name</span>}
@@ -2389,8 +2388,7 @@ export default function ClientProfilePage() {
           columns={paymentColumns}
           rowKey="id"
           pagination={false}
-          className="bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm"
-        />
+          className="bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm" scroll={{ x: 'max-content' }} />
 
         {/* Record Payment Modal */}
         <Modal
@@ -2414,7 +2412,7 @@ export default function ClientProfilePage() {
               <Input type="number" step="0.01" prefix="$" className="rounded-xl h-10 font-bold" />
             </Form.Item>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item
                 name="paymentMethod"
                 label={<span className="text-xs font-semibold text-slate-500">Payment Method</span>}
@@ -2706,8 +2704,7 @@ export default function ClientProfilePage() {
                 <p className="text-[11px] text-slate-400 m-0">Log SMS reminders, phone calls, or emails for this client.</p>
               </div>
             )
-          }}
-        />
+          }} scroll={{ x: 'max-content' }} />
 
         {/* Log / Send Modal */}
         <Modal
@@ -2723,7 +2720,7 @@ export default function ClientProfilePage() {
           destroyOnHidden
         >
           <Form form={commForm} layout="vertical" onFinish={handleSendCommSubmit} className="pt-2">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item
                 name="channel"
                 label={<span className="text-xs font-semibold text-slate-500">Channel</span>}
@@ -2899,8 +2896,7 @@ export default function ClientProfilePage() {
           columns={columns}
           rowKey="id"
           pagination={false}
-          className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-850 rounded-2xl overflow-hidden shadow-sm"
-        />
+          className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-850 rounded-2xl overflow-hidden shadow-sm" scroll={{ x: 'max-content' }} />
 
         <Modal
           title={
@@ -2934,7 +2930,7 @@ export default function ClientProfilePage() {
 
             <div>
               <label className="text-xs font-extrabold text-slate-600 dark:text-slate-400 block mb-1.5 uppercase tracking-wider">Source Notes Scope</label>
-              <Radio.Group value={selectedNotesScope} onChange={e => setSelectedNotesScope(e.target.value)} className="w-full grid grid-cols-2 gap-2">
+              <Radio.Group value={selectedNotesScope} onChange={e => setSelectedNotesScope(e.target.value)} className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <Radio.Button value="all" className="rounded-xl text-center font-bold text-xs py-1">All Clinical Notes</Radio.Button>
                 <Radio.Button value="recent" className="rounded-xl text-center font-bold text-xs py-1">Last 3 Recent Notes</Radio.Button>
               </Radio.Group>
@@ -2982,8 +2978,7 @@ export default function ClientProfilePage() {
         columns={columns}
         rowKey="id"
         pagination={false}
-        className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-850 rounded-2xl overflow-hidden shadow-sm"
-      />
+        className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-850 rounded-2xl overflow-hidden shadow-sm" scroll={{ x: 'max-content' }} />
     )
   }
 
@@ -3040,8 +3035,7 @@ export default function ClientProfilePage() {
         columns={columns}
         rowKey="id"
         pagination={false}
-        className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-850 rounded-2xl overflow-hidden shadow-sm"
-      />
+        className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-850 rounded-2xl overflow-hidden shadow-sm" scroll={{ x: 'max-content' }} />
     )
   }
 
@@ -3164,7 +3158,7 @@ export default function ClientProfilePage() {
           className="border border-slate-150 dark:border-slate-800 dark:bg-slate-900 rounded-2xl shadow-sm"
         >
           <div className="space-y-4">
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="text-center p-4 bg-slate-50 dark:bg-slate-950/30 rounded-xl border border-slate-200 dark:border-slate-800">
                 <p className="text-2xl font-black text-slate-800 dark:text-white">{sessionsAllocated}</p>
                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1">Allocated</p>
@@ -3717,8 +3711,7 @@ export default function ClientProfilePage() {
                   </Button>
                 </div>
               )
-            }}
-          />
+            }} scroll={{ x: 'max-content' }} />
         </Card>
       </div>
     )
@@ -4214,8 +4207,7 @@ export default function ClientProfilePage() {
         onOk={() => outcomeForm.submit()}
         okText="Publish to Patient Portal"
         okButtonProps={{ style: { backgroundColor: '#8C4BFF', borderColor: '#8C4BFF' } }}
-        destroyOnHidden
-      >
+        destroyOnHidden style={{ maxWidth: '95vw' }}>
         <Form form={outcomeForm} layout="vertical" onFinish={handleSaveOutcomeMeasure} className="mt-4">
           <Form.Item
             name="type"

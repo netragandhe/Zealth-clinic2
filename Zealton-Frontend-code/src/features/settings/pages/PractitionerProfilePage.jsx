@@ -248,7 +248,7 @@ export default function PractitionerProfilePage() {
                   {/* Left Column: Form Fields */}
                   <div className="flex-1 space-y-4">
                     <Row gutter={16}>
-                      <Col span={6}>
+                      <Col xs={24} sm={6}>
                         <Form.Item name="title" label={<span className="text-slate-600 font-semibold text-xs">Title</span>}>
                           <Select className="h-10 rounded-lg">
                             <Option value="Mr">Mr</Option>
@@ -257,12 +257,12 @@ export default function PractitionerProfilePage() {
                           </Select>
                         </Form.Item>
                       </Col>
-                      <Col span={9}>
+                      <Col xs={24} sm={9}>
                         <Form.Item name="firstName" label={<span className="text-slate-600 font-semibold text-xs">First name <span className="text-red-500">*</span></span>} rules={[{ required: true }]}>
                           <Input className="h-10 rounded-lg border-slate-200" />
                         </Form.Item>
                       </Col>
-                      <Col span={9}>
+                      <Col xs={24} sm={9}>
                         <Form.Item name="lastName" label={<span className="text-slate-600 font-semibold text-xs">Last name <span className="text-red-500">*</span></span>} rules={[{ required: true }]}>
                           <Input className="h-10 rounded-lg border-slate-200" />
                         </Form.Item>
@@ -284,13 +284,13 @@ export default function PractitionerProfilePage() {
                     <div className="mb-4">
                       <label className="block text-slate-600 font-semibold text-xs mb-2">Date of birth</label>
                       <Row gutter={12}>
-                        <Col span={8}>
+                        <Col xs={24} sm={8}>
                           <Select placeholder="Day" className="w-full h-10 rounded-lg" />
                         </Col>
-                        <Col span={8}>
+                        <Col xs={24} sm={8}>
                           <Select placeholder="Month" className="w-full h-10 rounded-lg" />
                         </Col>
-                        <Col span={8}>
+                        <Col xs={24} sm={8}>
                           <Select placeholder="Year" className="w-full h-10 rounded-lg" />
                         </Col>
                       </Row>
@@ -313,8 +313,8 @@ export default function PractitionerProfilePage() {
                   </div>
 
                   {/* Right Column: Photo */}
-                  <div className="w-[200px] flex flex-col items-center">
-                    <div className="w-[200px] h-[220px] rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-50 dark:bg-slate-800 mb-4 flex items-center justify-center relative shadow-sm">
+                  <div className="w-full md:w-[200px] flex flex-col items-center">
+                    <div className="w-full md:w-[200px] h-[220px] rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-50 dark:bg-slate-800 mb-4 flex items-center justify-center relative shadow-sm">
                       {avatarUrl ? (
                         <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover rounded-xl" />
                       ) : (
@@ -406,8 +406,7 @@ export default function PractitionerProfilePage() {
                         header: {
                           cell: (props) => <th {...props} className="bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs uppercase" />
                         }
-                      }}
-                    />
+                      }} scroll={{ x: 'max-content' }} />
                     <Button icon={<PlusOutlined />} onClick={addProvider} className="rounded-lg font-semibold border-slate-300">
                       Add a provider number
                     </Button>

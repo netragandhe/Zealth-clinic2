@@ -536,17 +536,17 @@ export default function DashboardLayout({ children }) {
                 Login credentials have been automatically generated for the clinic admin. Please share these with the client so they can access their new dashboard.
               </p>
               <div className="space-y-3">
-                <div className="flex justify-between items-center pb-2 border-b border-slate-200 dark:border-slate-700/50">
-                  <span className="text-xs text-slate-500 font-bold">Login URL:</span>
-                  <span className="text-xs font-mono text-[#8C4BFF] cursor-pointer" onClick={() => {navigator.clipboard.writeText('https://zhealthos.com/login'); toast.success('URL copied!')}}>https://zhealthos.com/login</span>
+                <div className="flex flex-wrap justify-between items-center gap-2 pb-2 border-b border-slate-200 dark:border-slate-700/50">
+                  <span className="text-xs text-slate-500 font-bold shrink-0">Login URL:</span>
+                  <span className="text-xs font-mono text-[#8C4BFF] cursor-pointer break-all" onClick={() => {navigator.clipboard.writeText('https://zhealthos.com/login'); toast.success('URL copied!')}}>https://zhealthos.com/login</span>
                 </div>
-                <div className="flex justify-between items-center pb-2 border-b border-slate-200 dark:border-slate-700/50">
-                  <span className="text-xs text-slate-500 font-bold">Admin Email ID:</span>
-                  <span className="text-xs font-mono font-bold text-slate-800 dark:text-white cursor-pointer" onClick={() => {navigator.clipboard.writeText(lead.email); toast.success('Email copied!')}}>{lead.email}</span>
+                <div className="flex flex-wrap justify-between items-center gap-2 pb-2 border-b border-slate-200 dark:border-slate-700/50">
+                  <span className="text-xs text-slate-500 font-bold shrink-0">Admin Email ID:</span>
+                  <span className="text-xs font-mono font-bold text-slate-800 dark:text-white cursor-pointer break-all" onClick={() => {navigator.clipboard.writeText(lead.email); toast.success('Email copied!')}}>{lead.email}</span>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-xs text-slate-500 font-bold">Temporary Password:</span>
-                  <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 cursor-pointer" onClick={() => {navigator.clipboard.writeText(res.data.defaultPassword); toast.success('Password copied!')}}>{res.data.defaultPassword}</span>
+                <div className="flex flex-wrap justify-between items-center gap-2">
+                  <span className="text-xs text-slate-500 font-bold shrink-0">Temporary Password:</span>
+                  <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 cursor-pointer break-all" onClick={() => {navigator.clipboard.writeText(res.data.defaultPassword); toast.success('Password copied!')}}>{res.data.defaultPassword}</span>
                 </div>
               </div>
               <p className="text-xs text-slate-400 mt-4 italic">
@@ -647,7 +647,7 @@ export default function DashboardLayout({ children }) {
               <Input placeholder="e.g. Melbourne Physiotherapy" className="rounded-xl h-10" />
             </Form.Item>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item name="contactPerson" label={<span className="text-slate-500 font-bold text-[11px] uppercase tracking-wider">Contact Person *</span>} rules={[{ required: true }]}>
                 <Input placeholder="e.g. James Bradley" className="rounded-xl h-10" />
               </Form.Item>
@@ -656,7 +656,7 @@ export default function DashboardLayout({ children }) {
               </Form.Item>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item name="email" label={<span className="text-slate-500 font-bold text-[11px] uppercase tracking-wider">Email Address *</span>} rules={[{ required: true, type: 'email' }]}>
                 <Input placeholder="e.g. contact@melbphysio.com" className="rounded-xl h-10" />
               </Form.Item>
@@ -665,7 +665,7 @@ export default function DashboardLayout({ children }) {
               </Form.Item>
             </div>
 
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <Form.Item name="practitioners" label={<span className="text-slate-500 font-bold text-[11px] uppercase tracking-wider">Practitioners *</span>} rules={[{ required: true }]}>
                 <Input type="number" min={1} className="rounded-xl h-10" />
               </Form.Item>
@@ -715,7 +715,7 @@ export default function DashboardLayout({ children }) {
               <Input placeholder="e.g. James Bradley" className="rounded-xl h-10" />
             </Form.Item>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item name="date" label={<span className="text-slate-500 font-bold text-[11px] uppercase tracking-wider">Date *</span>} rules={[{ required: true }]}>
                 <DatePicker className="w-full rounded-xl h-10" />
               </Form.Item>
@@ -724,7 +724,7 @@ export default function DashboardLayout({ children }) {
               </Form.Item>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item name="type" label={<span className="text-slate-500 font-bold text-[11px] uppercase tracking-wider">Meeting Type *</span>} rules={[{ required: true }]}>
                 <Select className="rounded-xl h-10 flex items-center">
                   <Option value="Demos">Demo</Option>
@@ -767,7 +767,7 @@ export default function DashboardLayout({ children }) {
               <Input placeholder="e.g. Call James regarding NDIS guidelines" className="rounded-xl h-10" />
             </Form.Item>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item name="category" label={<span className="text-slate-555 font-bold text-[11px] uppercase tracking-wider">Category *</span>} rules={[{ required: true }]}>
                 <Select className="rounded-xl h-10 flex items-center">
                   <Option value="Calls">Call Lead</Option>
@@ -785,7 +785,7 @@ export default function DashboardLayout({ children }) {
               </Form.Item>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item name="leadName" label={<span className="text-slate-555 font-bold text-[11px] uppercase tracking-wider">Clinic Lead *</span>} rules={[{ required: true }]}>
                 <Select placeholder="Select lead clinic" className="rounded-xl h-10 flex items-center">
                   {(store.leads || []).map(l => (
@@ -798,7 +798,7 @@ export default function DashboardLayout({ children }) {
               </Form.Item>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item name="contactPerson" label={<span className="text-slate-555 font-bold text-[11px] uppercase tracking-wider">Contact Person</span>}>
                 <Input placeholder="e.g. James Bradley" className="rounded-xl h-10" />
               </Form.Item>
@@ -937,7 +937,7 @@ export default function DashboardLayout({ children }) {
               Converting a lead immediately links your salesperson attribution, creates an active clinic workspace, and starts recurring commission tracking.
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item name="tier" label={<span className="text-slate-555 font-bold text-[11px] uppercase tracking-wider">Subscription Tier *</span>} rules={[{ required: true }]}>
                 <Select 
                   className="rounded-xl h-10 flex items-center"
@@ -1213,7 +1213,7 @@ export default function DashboardLayout({ children }) {
   const bgClass = darkMode ? 'bg-slate-950' : (isWhiteBgPage ? 'bg-white' : 'bg-[#F8FAFC] dark:bg-slate-900')
 
   return (
-    <div className={`h-screen w-screen overflow-hidden flex transition-colors duration-300 ${bgClass}`}>
+    <div className={`h-dvh w-full overflow-hidden flex transition-colors duration-300 ${bgClass}`}>
 
       {/* ── Mobile Sidebar Drawer ── */}
       <div
@@ -1229,7 +1229,7 @@ export default function DashboardLayout({ children }) {
 
         {/* Sidebar content */}
         <aside
-          className="relative flex flex-col w-52 max-w-xs h-full border-r shadow-2xl transition-transform duration-300 ease-out select-none"
+          className={`relative flex flex-col w-64 max-w-[82vw] h-full border-r shadow-2xl transition-transform duration-300 ease-out select-none ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}
           style={{
             backgroundColor: darkMode ? '#0E1B33' : '#FFFFFF',
             borderColor: darkMode ? '#1E2E4A' : '#E2E8F0',
@@ -1237,7 +1237,7 @@ export default function DashboardLayout({ children }) {
         >
           {/* Sidebar Header (Logo) */}
           <div className="h-16 flex items-center justify-between px-6 border-b" style={{ borderColor: darkMode ? '#1E2E4A' : '#F1F5F9' }}>
-            <img src={darkMode ? logoDarkImg : logoImg} alt="ZealthOS Logo" className="h-6.5 w-26 object-cover object-left" />
+            <img src={darkMode ? logoDarkImg : logoImg} alt="ZealthOS Logo" className="h-6.5 w-auto max-w-[128px] object-contain object-left" />
             <button
               onClick={() => setMobileMenuOpen(false)}
               className="text-slate-400 hover:text-slate-600 dark:hover:text-white border-none bg-transparent cursor-pointer p-1 text-sm font-bold"
@@ -1302,7 +1302,7 @@ export default function DashboardLayout({ children }) {
 
         {/* ── Top Header ── */}
         <header
-          className="border-b px-2 lg:px-3 xl:px-4 h-16 flex items-center justify-between transition-colors duration-300 w-full max-w-full overflow-visible flex-shrink-0"
+          className="border-b px-2 sm:px-3 xl:px-4 h-16 pt-[env(safe-area-inset-top)] flex items-center justify-between transition-colors duration-300 w-full max-w-full overflow-visible flex-shrink-0"
           style={{
             backgroundColor: darkMode ? '#0E1B33' : '#FFFFFF',
             borderColor: darkMode ? '#1E2E4A' : '#E2E8F0',
@@ -1310,10 +1310,11 @@ export default function DashboardLayout({ children }) {
           }}
         >
           {/* Left Side: Logo & Mobile Hamburger */}
-          <div className="flex items-center gap-1 sm:gap-3">
+          <div className="flex items-center gap-1 sm:gap-3 min-w-0">
             {/* Mobile Hamburger */}
             <button
-              className="lg:hidden w-8 h-8 rounded-full flex items-center justify-center"
+              className="lg:hidden w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
+              aria-label="Open navigation menu"
               onClick={() => setMobileMenuOpen(o => !o)}
               style={{
                 backgroundColor: 'transparent',
@@ -1327,7 +1328,7 @@ export default function DashboardLayout({ children }) {
 
             {/* Logo */}
             <Link to={`/${rolePrefix}/dashboard`} className="flex items-center select-none flex-shrink-0">
-              <img src={darkMode ? logoDarkImg : logoImg} alt="ZealthOS Logo" className="h-6.5 w-26 object-cover object-left" />
+              <img src={darkMode ? logoDarkImg : logoImg} alt="ZealthOS Logo" className="h-6 sm:h-6.5 w-auto max-w-[110px] sm:max-w-[132px] object-contain object-left" />
             </Link>
           </div>
 
@@ -1347,7 +1348,7 @@ export default function DashboardLayout({ children }) {
             <nav
               ref={navRef}
               onWheel={handleWheel}
-              className="flex items-center justify-start 2xl:justify-center gap-1 xl:gap-2 2xl:gap-3 h-full flex-1 min-w-0 overflow-x-auto select-none no-scrollbar scroll-smooth"
+              className="flex items-center justify-start gap-1 xl:gap-2 2xl:gap-3 h-full flex-1 min-w-0 overflow-x-auto select-none no-scrollbar scroll-smooth"
             >
               {navItems.filter(item => item.label !== 'Details' && item.label !== 'Profile & Settings').map((item) => {
                 const active = isActive(item)
@@ -1407,13 +1408,13 @@ export default function DashboardLayout({ children }) {
             {/* Light/Dark Toggle Switch */}
             <div
               onClick={toggleTheme}
-              className="relative flex items-center bg-slate-700 dark:bg-slate-800 p-1 rounded-full cursor-pointer select-none mr-2 w-14 h-7 border border-slate-650 dark:border-slate-700"
+              className="relative flex items-center bg-slate-700 dark:bg-slate-800 p-1 rounded-full cursor-pointer select-none sm:mr-2 w-12 sm:w-14 h-7 border border-slate-600 dark:border-slate-700 flex-shrink-0"
             >
               {/* White Sliding Knob */}
               <div
                 className="absolute w-5 h-5 bg-white dark:bg-slate-900 rounded-full shadow-md transition-all duration-200"
                 style={{
-                  left: darkMode ? '31px' : '3px',
+                  left: darkMode ? 'calc(100% - 23px)' : '3px',
                 }}
               />
               {/* Sun Icon (Left) */}
@@ -1708,21 +1709,21 @@ export default function DashboardLayout({ children }) {
           </Form.Item>
 
           <Form.Item className="mb-0 text-right mt-6">
-            <Space size="middle">
+            <div className="flex flex-wrap justify-end gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setAddDocModalOpen(false)}
-                className="bg-transparent hover:bg-[#2A2A36] text-slate-300 font-bold h-11 px-8 rounded-xl cursor-pointer transition-colors duration-150 border border-slate-600"
+                className="bg-transparent hover:bg-[#2A2A36] text-slate-300 font-bold h-11 px-5 sm:px-8 rounded-xl cursor-pointer transition-colors duration-150 border border-slate-600"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="bg-[#8C4BFF] hover:bg-[#7B3DE8] text-white border-none font-bold h-11 px-8 rounded-xl cursor-pointer transition-colors duration-150"
+                className="bg-[#8C4BFF] hover:bg-[#7B3DE8] text-white border-none font-bold h-11 px-5 sm:px-8 rounded-xl cursor-pointer transition-colors duration-150"
               >
                 Add Document
               </button>
-            </Space>
+            </div>
           </Form.Item>
         </Form>
       </Modal>

@@ -187,10 +187,10 @@ export default function ClinicAdminProducts() {
   ]
 
   return (
-    <div className="w-full h-full bg-white dark:bg-slate-900 p-8">
+    <div className="w-full h-full bg-white dark:bg-slate-900 p-4 sm:p-8">
       {modalOpen ? (
         <div className="max-w-4xl">
-          <div className="flex justify-between items-center mb-6 pb-2">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 flex-wrap mb-6 pb-2">
             <h1 className="text-[28px] font-bold text-[#344E41] dark:text-[#A3B18A] m-0">
               {editProduct ? 'Edit product' : 'New product'}
             </h1>
@@ -235,7 +235,7 @@ export default function ClinicAdminProducts() {
               </Select>
             </Form.Item>
             
-            <div className="grid grid-cols-2 gap-4 mt-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
               <Form.Item name="price" label={<span className="text-[13px] font-medium text-slate-700 dark:text-slate-300">Price <span className="text-red-500">*</span></span>} rules={[{ required: true, message: 'Please enter price' }]}>
                 <Input type="number" step="0.01" className="rounded-md h-10 border-[#d9d9d9]" placeholder="0.00" />
               </Form.Item>
@@ -248,7 +248,7 @@ export default function ClinicAdminProducts() {
       ) : (
         <>
           {/* Header */}
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 flex-wrap mb-6">
             <h1 className="text-[28px] font-bold text-[#344E41] dark:text-[#A3B18A] m-0">Products</h1>
             <div className="flex gap-2">
               <Button
@@ -293,7 +293,7 @@ export default function ClinicAdminProducts() {
               expandable={{
                 expandedRowRender: record => (
                   <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl space-y-2 text-xs">
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 sm:grid-cols-4 gap-4">
                       <div>
                         <span className="text-slate-400 font-semibold block uppercase text-[10px]">Product Price</span>
                         <span className="font-bold text-slate-700 dark:text-slate-200">${(parseFloat(record.price) || 0).toFixed(2)}</span>
@@ -337,8 +337,7 @@ export default function ClinicAdminProducts() {
                 showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`,
                 placement: ['bottomRight']
               }}
-              className="products-table custom-pagination-table"
-            />
+              className="products-table custom-pagination-table" scroll={{ x: 'max-content' }} />
           </div>
 
           <style>{`

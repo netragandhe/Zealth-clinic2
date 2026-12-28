@@ -10,7 +10,7 @@ export default function RegisterPage() {
   const toggleDarkMode = useClinicStore((state) => state.toggleDarkMode)
 
   return (
-    <div className={`min-h-screen overflow-y-auto flex items-center justify-center p-4 lg:p-8 py-8 font-sans relative transition-colors duration-300 ${darkMode ? 'bg-slate-950 text-white' : 'bg-[#F8FAFC] dark:bg-slate-900 text-slate-800'}`}>
+    <div className={`min-h-screen overflow-y-auto flex items-center justify-center p-4 lg:p-8 pt-16 sm:pt-8 font-sans relative transition-colors duration-300 ${darkMode ? 'bg-slate-950 text-white' : 'bg-[#F8FAFC] dark:bg-slate-900 text-slate-800'}`}>
       
       {/* Light/Dark Toggle Pill */}
       <div className="absolute top-4 right-4 z-50 flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-full border border-slate-200 dark:border-slate-700 h-8 gap-0.5 select-none">

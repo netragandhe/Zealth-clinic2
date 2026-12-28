@@ -346,7 +346,7 @@ export default function PatientProgressOutcomes() {
             <Select
               value={disciplineFilter}
               onChange={(val) => setDisciplineFilter(val)}
-              className="w-48 text-xs font-semibold"
+              className="w-full sm:w-48 text-xs font-semibold"
             >
               <Option value="ALL">All Disciplines</Option>
               <Option value="Physiotherapy">Physiotherapy</Option>
@@ -689,7 +689,7 @@ export default function PatientProgressOutcomes() {
         }
         open={drawerVisible}
         onClose={() => setDrawerVisible(false)}
-        size="large"
+        size="large" styles={{ wrapper: { maxWidth: "100vw" } }}
         destroyOnHidden
       >
         {selectedMeasureForGraph && (
@@ -798,8 +798,7 @@ export default function PatientProgressOutcomes() {
                     dataIndex: 'note',
                     render: (n) => <span className="text-xs text-slate-400 font-semibold">{n}</span>
                   }
-                ]}
-              />
+                ]} scroll={{ x: 'max-content' }} />
             </div>
           </div>
         )}

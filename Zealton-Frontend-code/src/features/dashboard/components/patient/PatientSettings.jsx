@@ -385,8 +385,8 @@ export default function PatientSettings({ initialTab }) {
                     layout="vertical"
                     onFinish={handleSaveProfile}
                   >
-                    <div className="grid grid-cols-3 gap-3">
-                      <Form.Item name="medicareNum" label="Medicare Card Number" className="col-span-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <Form.Item name="medicareNum" label="Medicare Card Number" className="sm:col-span-2">
                         <Input className="rounded-xl h-9" />
                       </Form.Item>
                       <Form.Item name="medicareRef" label="Ref No" className="col-span-1">
@@ -396,7 +396,7 @@ export default function PatientSettings({ initialTab }) {
                     <Form.Item name="medicareExpiry" label="Card Expiry (MM/YYYY)">
                       <Input className="rounded-xl h-9" />
                     </Form.Item>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <Form.Item name="phiProvider" label="Private Health Provider">
                         <Input className="rounded-xl h-9" />
                       </Form.Item>

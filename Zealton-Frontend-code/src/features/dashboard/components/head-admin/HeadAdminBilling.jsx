@@ -286,7 +286,7 @@ Thank you for subscribing to ZealthOS Platform!
           <Card className="border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm bg-white dark:bg-slate-900 overflow-hidden" title={<div className="text-xs"><span className="font-bold text-slate-800 dark:text-white block">MRR & ARR Trend</span><span className="text-slate-400 text-[10px] block mt-0.5 font-medium">Monthly recurring revenue and annualized run rate</span></div>}>
             <div className="h-80 w-full min-w-0">
               <ResponsiveContainer width="100%" height={320} minWidth={0} initialDimension={{ width: 520, height: 320 }}>
-                <AreaChart data={revenueTrendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <AreaChart data={revenueTrendData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorARR" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#8C4BFF" stopOpacity={0.15}/>
@@ -436,7 +436,7 @@ Thank you for subscribing to ZealthOS Platform!
             >
               <div className="h-72 w-full min-w-0">
                 <ResponsiveContainer width="100%" height={288} minWidth={0} initialDimension={{ width: 520, height: 288 }}>
-                  <LineChart data={churnTrendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <LineChart data={churnTrendData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
                     <XAxis dataKey="name" stroke="#94A3B8" fontSize={10} tickLine={false} axisLine={false} />
                     <YAxis stroke="#94A3B8" fontSize={10} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}%`} domain={[0, 4]} ticks={[0, 1, 2, 3, 4]} />
@@ -459,7 +459,7 @@ Thank you for subscribing to ZealthOS Platform!
             >
               <div className="h-72 w-full min-w-0">
                 <ResponsiveContainer width="100%" height={288} minWidth={0} initialDimension={{ width: 520, height: 288 }}>
-                  <BarChart data={ltvCacData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <BarChart data={ltvCacData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
                     <XAxis dataKey="name" stroke="#94A3B8" fontSize={10} tickLine={false} axisLine={false} />
                     <YAxis stroke="#94A3B8" fontSize={10} tickLine={false} axisLine={false} tickFormatter={(v) => `${v/1000}k`} domain={[0, 8000]} ticks={[0, 2000, 4000, 6000, 8000]} />
@@ -488,7 +488,7 @@ Thank you for subscribing to ZealthOS Platform!
           >
             <div className="h-72 w-full min-w-0">
               <ResponsiveContainer width="100%" height={288} minWidth={0} initialDimension={{ width: 520, height: 288 }}>
-                <LineChart data={arpcTrendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <LineChart data={arpcTrendData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
                   <XAxis dataKey="name" stroke="#94A3B8" fontSize={10} tickLine={false} axisLine={false} />
                   <YAxis stroke="#94A3B8" fontSize={10} tickLine={false} axisLine={false} tickFormatter={(v) => `$${v}`} />
@@ -583,8 +583,7 @@ Thank you for subscribing to ZealthOS Platform!
                     </Tag>
                   ) 
                 }
-              ]}
-            />
+              ]} scroll={{ x: 'max-content' }} />
           </Card>
 
           {/* Outstanding Invoices Table */}
@@ -623,8 +622,7 @@ Thank you for subscribing to ZealthOS Platform!
                     </Tag>
                   ) 
                 }
-              ]}
-            />
+              ]} scroll={{ x: 'max-content' }} />
           </Card>
 
           {/* Refund Tracking Table */}
@@ -655,8 +653,7 @@ Thank you for subscribing to ZealthOS Platform!
                     </Tag>
                   ) 
                 }
-              ]}
-            />
+              ]} scroll={{ x: 'max-content' }} />
           </Card>
 
           {/* Transaction Logs Table */}
@@ -688,8 +685,7 @@ Thank you for subscribing to ZealthOS Platform!
                     </Tag>
                   ) 
                 }
-              ]}
-            />
+              ]} scroll={{ x: 'max-content' }} />
           </Card>
         </div>
       )}
@@ -860,8 +856,7 @@ Thank you for subscribing to ZealthOS Platform!
                   </div>
                 )
               }
-            ]}
-          />
+            ]} scroll={{ x: 'max-content' }} />
 
           {/* Custom pagination */}
           <div className="flex justify-between items-center mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
@@ -929,8 +924,7 @@ Thank you for subscribing to ZealthOS Platform!
           >
             Download Invoice
           </Button>
-        ]}
-      >
+        ]} style={{ maxWidth: '95vw' }}>
         {viewInvoiceModalRecord && (
           <div className="space-y-4 pt-2 select-none">
             <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl space-y-2 border border-slate-100 dark:border-slate-800">

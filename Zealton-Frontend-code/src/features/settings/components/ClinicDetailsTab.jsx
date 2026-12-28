@@ -214,7 +214,7 @@ export default function ClinicDetailsTab() {
           </div>
 
           {/* Right Column - Logo */}
-          <div className="w-[220px] flex flex-col items-center pt-2">
+          <div className="w-full md:w-[220px] flex flex-col items-center pt-2">
             <span className="text-[12px] font-medium text-slate-500 mb-2">Clinic Logo</span>
             <div className="w-full aspect-square border border-slate-200 dark:border-slate-700 rounded-xl flex items-center justify-center p-4 mb-3 bg-white dark:bg-slate-800 overflow-hidden shadow-sm">
               {logoPreview ? (

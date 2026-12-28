@@ -420,7 +420,7 @@ export default function HeadAdminUsers() {
         {/* Tab Content Rendering */}
         {profileTab === 'Overview' && (
           <Card className="border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm bg-white dark:bg-slate-900 mt-4" title={<span className="font-extrabold text-xs text-slate-705">User details</span>}>
-            <div className="grid grid-cols-2 gap-y-4 gap-x-8 p-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8 p-1">
               <div>
                 <div className="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-0.5">User ID</div>
                 <div className="text-slate-850 font-bold text-xs">{selectedUser.displayId || selectedUser.id}</div>
@@ -457,7 +457,7 @@ export default function HeadAdminUsers() {
                 <div className="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-0.5">Membership</div>
                 <div className="text-slate-850 font-bold text-xs">Subscription</div>
               </div>
-              <div className="col-span-2">
+              <div className="sm:col-span-2">
                 <div className="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-0.5">Address</div>
                 <div className="text-slate-850 font-bold text-xs">{selectedUser.address || 'Main Medical Center'}</div>
               </div>

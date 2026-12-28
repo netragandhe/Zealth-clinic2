@@ -897,8 +897,7 @@ export default function DoctorsManagePage() {
             prefix={<SearchOutlined className="text-slate-400 mr-1.5" />}
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
-            className="h-10 border border-slate-200 rounded-xl"
-            style={{ width: 250 }}
+            className="h-10 border border-slate-200 rounded-xl w-full sm:w-[250px]"
           />
           <Select
             placeholder="Specialty"
@@ -932,7 +931,7 @@ export default function DoctorsManagePage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { label: 'Total Practitioners', value: practitionerList.length, icon: <TeamOutlined />, color: '#8C4BFF' },
           { label: 'Active', value: totalActive, icon: <UserOutlined />, color: '#10B981' },
@@ -978,8 +977,7 @@ export default function DoctorsManagePage() {
               </span>
             ),
             itemRender,
-          }}
-        />
+          }} scroll={{ x: 'max-content' }} />
       </div>
     </div>
   )

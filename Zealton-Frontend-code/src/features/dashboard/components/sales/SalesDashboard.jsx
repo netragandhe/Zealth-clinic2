@@ -144,7 +144,7 @@ export default function SalesDashboard({ store, navigate, modalContext }) {
       {mobileMode ? (
         /* ── MOBILE VIEW ── */
         <div className="flex justify-center py-4 select-none">
-          <div className="w-[360px] h-[720px] bg-slate-900 rounded-[40px] p-3 shadow-2xl border-[6px] border-slate-800 flex flex-col overflow-hidden">
+          <div className="w-full max-w-[360px] min-h-[640px] sm:h-[720px] bg-slate-900 rounded-[40px] p-3 shadow-2xl border-[6px] border-slate-800 flex flex-col overflow-hidden">
             <div className="flex-1 bg-[#F8FAFC] rounded-[30px] overflow-y-auto px-4 pt-6 pb-4 space-y-4 flex flex-col">
               <div className="flex justify-between items-center">
                 <div>
@@ -390,7 +390,7 @@ export default function SalesDashboard({ store, navigate, modalContext }) {
       {/* Call Lead Modal */}
       <Modal open={callLeadModalOpen} onCancel={() => setCallLeadModalOpen(false)}
         title={<span className="font-black text-slate-800 dark:text-white text-base">Select Lead to Call</span>}
-        footer={null} destroyOnHidden>
+        footer={null} destroyOnHidden style={{ maxWidth: '95vw' }}>
         <List
           dataSource={leads.filter(l => l.stage !== 'Converted')}
           renderItem={lead => (

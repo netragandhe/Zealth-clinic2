@@ -1014,14 +1014,14 @@ export default function SuperAdminSettingsPage() {
                             <div>
                               <h4 className="font-semibold text-sm mb-3 mt-4">Provider numbers</h4>
                               <div className="bg-slate-50 dark:bg-slate-950/20 border border-slate-200 dark:border-slate-800 rounded-lg p-4 mb-4">
-                                <div className="grid grid-cols-12 gap-4 mb-3 font-bold text-xs text-slate-500 uppercase">
+                                <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-3 font-bold text-xs text-slate-500 uppercase">
                                   <div className="col-span-3">Type</div>
                                   <div className="col-span-4">Number</div>
                                   <div className="col-span-4">Location</div>
                                   <div className="col-span-1"></div>
                                 </div>
                                 {providerNumbers.map(row => (
-                                  <div key={row.id} className="grid grid-cols-12 gap-4 items-center mb-3">
+                                  <div key={row.id} className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center mb-3">
                                     <div className="col-span-3">
                                       <Input value={row.type} onChange={e => updateProviderNumberField(row.id, 'type', e.target.value)} className="rounded-lg" />
                                     </div>
@@ -1128,8 +1128,7 @@ export default function SuperAdminSettingsPage() {
                           onCancel={() => setBodyChartModalOpen(false)}
                           onOk={() => bodyChartForm.submit()}
                           okText="Create & Save to DB"
-                          okButtonProps={{ className: "bg-[#8C4BFF] hover:bg-[#8C4BFF]/90 border-none font-bold" }}
-                        >
+                          okButtonProps={{ className: "bg-[#8C4BFF] hover:bg-[#8C4BFF]/90 border-none font-bold" }} style={{ maxWidth: '95vw' }}>
                           <Form form={bodyChartForm} layout="vertical" onFinish={handleCreateBodyChart} className="mt-4">
                             <Form.Item name="name" label="Template Title" rules={[{ required: true, message: 'Please enter template title' }]}>
                               <Input placeholder="e.g. Physiotherapy Full Body Chart" />
@@ -1201,8 +1200,7 @@ export default function SuperAdminSettingsPage() {
                             { title: 'Device', dataIndex: 'device', key: 'device' },
                           ]}
                           pagination={false}
-                          className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden"
-                        />
+                          className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden" scroll={{ x: 'max-content' }} />
                       </div>
                     ) 
                   },
@@ -1304,8 +1302,7 @@ export default function SuperAdminSettingsPage() {
                             }
                           ]}
                           pagination={false}
-                          className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden"
-                        />
+                          className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden" scroll={{ x: 'max-content' }} />
 
                         {/* Modal to Generate New API Key */}
                         <Modal
@@ -1314,8 +1311,7 @@ export default function SuperAdminSettingsPage() {
                           onCancel={() => setApiKeyModalOpen(false)}
                           onOk={() => apiKeyForm.submit()}
                           okText="Generate & Save"
-                          okButtonProps={{ className: "bg-[#8C4BFF] hover:bg-[#8C4BFF]/90 border-none font-bold" }}
-                        >
+                          okButtonProps={{ className: "bg-[#8C4BFF] hover:bg-[#8C4BFF]/90 border-none font-bold" }} style={{ maxWidth: '95vw' }}>
                           <Form form={apiKeyForm} layout="vertical" onFinish={handleGenerateApiKey} className="mt-4">
                             <Form.Item name="name" label="API Key Name / Description" rules={[{ required: true, message: 'Please enter key name' }]}>
                               <Input placeholder="e.g. Production Webhook Integration" />
@@ -1624,8 +1620,7 @@ export default function SuperAdminSettingsPage() {
                       </Space>
                     ),
                   },
-                ]}
-              />
+                ]} scroll={{ x: 'max-content' }} />
             </div>
 
             {/* Form Modal */}
@@ -1635,8 +1630,7 @@ export default function SuperAdminSettingsPage() {
               footer={null}
               destroyOnHidden
               width={420}
-              title={<span className="font-bold text-slate-800 dark:text-slate-200">{editingForm ? 'Edit Form' : 'Create Form'}</span>}
-            >
+              title={<span className="font-bold text-slate-800 dark:text-slate-200">{editingForm ? 'Edit Form' : 'Create Form'}</span>} style={{ maxWidth: '95vw' }}>
               <Form
                 layout="vertical"
                 form={formEdit}
@@ -1795,8 +1789,7 @@ export default function SuperAdminSettingsPage() {
                       </Space>
                     ),
                   },
-                ]}
-              />
+                ]} scroll={{ x: 'max-content' }} />
             </div>
 
             {/* Letter Modal */}
@@ -1806,8 +1799,7 @@ export default function SuperAdminSettingsPage() {
               footer={null}
               destroyOnHidden
               width={420}
-              title={<span className="font-bold text-slate-800 dark:text-slate-200">{editingLetter ? 'Edit Letter' : 'Create Letter'}</span>}
-            >
+              title={<span className="font-bold text-slate-800 dark:text-slate-200">{editingLetter ? 'Edit Letter' : 'Create Letter'}</span>} style={{ maxWidth: '95vw' }}>
               <Form
                 layout="vertical"
                 form={letterEdit}
@@ -2020,8 +2012,7 @@ export default function SuperAdminSettingsPage() {
               footer={null}
               destroyOnHidden
               width={420}
-              title={<span className="font-bold text-slate-800 dark:text-slate-200">Create Note Template</span>}
-            >
+              title={<span className="font-bold text-slate-800 dark:text-slate-200">Create Note Template</span>} style={{ maxWidth: '95vw' }}>
               <Form
                 layout="vertical"
                 onFinish={async (values) => {
@@ -2072,8 +2063,7 @@ export default function SuperAdminSettingsPage() {
                   Template Preview: {selectedNote?.name}
                 </span>
               }
-              className="dark:bg-[#111827] rounded-2xl"
-            >
+              className="dark:bg-[#111827] rounded-2xl" style={{ maxWidth: '95vw' }}>
               <div className="mt-4 bg-[#0D1B2E] border border-[#1E3A5F] rounded-2xl overflow-hidden shadow-2xl">
                 {/* Blue left accent bar + content area like the screenshot */}
                 <div className="flex">
@@ -2371,8 +2361,7 @@ export default function SuperAdminSettingsPage() {
                       </Space>
                     ),
                   },
-                ]}
-              />
+                ]} scroll={{ x: 'max-content' }} />
             </div>
 
             {/* Service Modal */}
@@ -2382,8 +2371,7 @@ export default function SuperAdminSettingsPage() {
               footer={null}
               destroyOnHidden
               width={520}
-              title={<span className="font-bold text-slate-800 dark:text-slate-200">{editingService ? 'Edit Service' : 'Add Service'}</span>}
-            >
+              title={<span className="font-bold text-slate-800 dark:text-slate-200">{editingService ? 'Edit Service' : 'Add Service'}</span>} style={{ maxWidth: '95vw' }}>
               <Form
                 layout="vertical"
                 form={serviceForm}
@@ -2603,8 +2591,7 @@ export default function SuperAdminSettingsPage() {
                         </Space>
                       ),
                     },
-                  ]}
-                />
+                  ]} scroll={{ x: 'max-content' }} />
               </div>
             </Card>
           </div>
@@ -2718,8 +2705,7 @@ export default function SuperAdminSettingsPage() {
                       </Space>
                     ),
                   },
-                ]}
-              />
+                ]} scroll={{ x: 'max-content' }} />
             </div>
 
             {/* Tag Modal with Broad 24+ Color-Block Palette & Custom Color Picker */}
@@ -3272,8 +3258,7 @@ export default function SuperAdminSettingsPage() {
                       return <span className="text-slate-400 text-xs font-semibold">—</span>
                     },
                   },
-                ]}
-              />
+                ]} scroll={{ x: 'max-content' }} />
             </div>
           </div>
         )
@@ -3572,8 +3557,7 @@ export default function SuperAdminSettingsPage() {
                       )
                     },
                   },
-                ]}
-              />
+                ]} scroll={{ x: 'max-content' }} />
             </Card>
           </div>
         )
@@ -3626,7 +3610,7 @@ export default function SuperAdminSettingsPage() {
           </div>
 
           {/* Main Tab Content */}
-          <div className="flex-1 p-6 lg:p-8 overflow-y-auto">
+          <div className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-y-auto">
             {renderTabContent()}
           </div>
         </div>
@@ -3687,8 +3671,7 @@ export default function SuperAdminSettingsPage() {
                   dataIndex: 'message',
                   render: (msg) => <span className="text-slate-700 dark:text-slate-300 font-semibold text-xs leading-relaxed">{msg}</span>,
                 },
-              ]}
-            />
+              ]} scroll={{ x: 'max-content' }} />
           </div>
         </div>
       </Modal>

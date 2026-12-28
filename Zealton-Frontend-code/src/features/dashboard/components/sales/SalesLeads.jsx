@@ -114,7 +114,7 @@ export default function SalesLeads({ store, modalContext }) {
       <div className="space-y-6">
         
         {/* Navigation & Action Header */}
-        <div className="flex justify-between items-center bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm">
           <button 
             onClick={() => setSelectedLead(null)}
             className="flex items-center gap-2 text-slate-500 hover:text-[#8C4BFF] font-semibold text-xs border-none bg-transparent cursor-pointer transition-colors"
@@ -132,7 +132,7 @@ export default function SalesLeads({ store, modalContext }) {
             {/* Lead Brief Detail Cards */}
             <div className="p-4 bg-slate-55 dark:bg-slate-950/40 border border-slate-100 dark:border-slate-800 rounded-2xl space-y-3">
               <h3 className="text-sm font-bold text-slate-850 dark:text-white m-0">{activeLead.name}</h3>
-              <div className="grid grid-cols-2 gap-4 text-xs font-semibold text-slate-550 dark:text-slate-400">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-semibold text-slate-550 dark:text-slate-400">
                 <div>
                   <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase block font-bold">Contact</span>
                   <span className="text-slate-700 dark:text-slate-300">{activeLead.contactPerson}</span>
@@ -436,8 +436,7 @@ export default function SalesLeads({ store, modalContext }) {
         }}
         title={<span className="font-bold text-slate-800 dark:text-white">Edit Lead Details</span>}
         footer={null}
-        destroyOnHidden
-      >
+        destroyOnHidden style={{ maxWidth: '95vw' }}>
         <Form
           form={editForm}
           layout="vertical"

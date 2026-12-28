@@ -295,8 +295,7 @@ Confidential & HIPAA Compliant Export Data
                   placeholder="Search action, actor, clinic..."
                   value={searchText}
                   onChange={(e) => setSearchText(e.target.value)}
-                  className="rounded-xl h-9 text-xs"
-                  style={{ width: 220 }}
+                  className="rounded-xl h-9 text-xs w-full sm:w-[220px]"
                 />
                 <Select
                   value={severityFilter}
@@ -412,8 +411,7 @@ Confidential & HIPAA Compliant Export Data
                   placeholder="Search alert categories or details..."
                   value={alertSearchText}
                   onChange={(e) => setAlertSearchText(e.target.value)}
-                  className="rounded-xl h-9 text-xs"
-                  style={{ width: 220 }}
+                  className="rounded-xl h-9 text-xs w-full sm:w-[220px]"
                 />
                 <Select
                   value={alertSeverityFilter}
@@ -500,8 +498,7 @@ Confidential & HIPAA Compliant Export Data
                     </Space>
                   )
                 }
-              ]}
-            />
+              ]} scroll={{ x: 'max-content' }} />
           </Card>
         </div>
       )}
@@ -659,8 +656,7 @@ Confidential & HIPAA Compliant Export Data
                     </Button>
                   )
                 }
-              ]}
-            />
+              ]} scroll={{ x: 'max-content' }} />
           </Card>
 
           {/* Request Data Export Responsive Modal */}

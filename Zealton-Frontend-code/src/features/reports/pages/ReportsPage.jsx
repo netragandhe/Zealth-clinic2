@@ -435,7 +435,7 @@ export default function ReportsPage() {
   const isPractitioner = store.userRole === 'practitioner' || (typeof window !== 'undefined' && window.location.pathname.startsWith('/practitioner'))
 
   return (
-    <div className="w-full min-h-full p-8 transition-colors duration-300" style={{ backgroundColor: darkMode ? '#0B1120' : '#F8FAFC' }}>
+    <div className="w-full min-h-full p-4 sm:p-6 md:p-8 transition-colors duration-300" style={{ backgroundColor: darkMode ? '#0B1120' : '#F8FAFC' }}>
       {/* Page Header */}
       <div
         className={`flex flex-col md:flex-row md:items-center justify-between gap-4 no-print mb-6 ${
@@ -578,11 +578,11 @@ export default function ReportsPage() {
 
 
       {/* Analytics Cards Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-8 gap-3 xl:gap-3 mb-6">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-8 gap-3 xl:gap-3 mb-6">
         {visibleStats.map(s => (
           <div
             key={s.id}
-            className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[16px] p-4 shadow-sm flex flex-col justify-between h-[116px] transition-all hover:shadow-md"
+            className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[16px] p-4 shadow-sm flex flex-col justify-between min-h-[116px] transition-all hover:shadow-md"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">

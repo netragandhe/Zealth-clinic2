@@ -213,7 +213,7 @@ export default function ContactsPage() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="px-6 py-4 flex items-center justify-between border-t border-slate-100 dark:border-slate-800">
+          <div className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800">
             <span className="text-xs text-slate-400 dark:text-slate-500 font-medium">
               Showing {(page - 1) * PAGE_SIZE + 1}-{Math.min(page * PAGE_SIZE, filtered.length)} out of {filtered.length}
             </span>
@@ -253,8 +253,7 @@ export default function ContactsPage() {
         onCancel={() => { setIsAddModalOpen(false); form.resetFields() }}
         footer={null}
         destroyOnHidden
-        className="documents-modal"
-      >
+        className="documents-modal" style={{ maxWidth: '95vw' }}>
         <Form form={form} layout="vertical" onFinish={handleAddSubmit} className="mt-4">
           <Form.Item
             name="name"
@@ -264,7 +263,7 @@ export default function ContactsPage() {
             <Input className="rounded-xl h-10 border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white" placeholder="e.g. John Doe" />
           </Form.Item>
           
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Form.Item
               name="type"
               label={<span className="text-slate-500 font-bold text-[11px] uppercase tracking-wider">Type *</span>}
@@ -285,7 +284,7 @@ export default function ContactsPage() {
             </Form.Item>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Form.Item
               name="email"
               label={<span className="text-slate-500 font-bold text-[11px] uppercase tracking-wider">Email</span>}

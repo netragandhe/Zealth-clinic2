@@ -255,7 +255,7 @@ export default function SalesClinics({ store: propStore }) {
         })}
 
         {colinClinics.length === 0 && (
-          <div className="col-span-3 text-center py-16 bg-white dark:bg-slate-900 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
+          <div className="col-span-1 md:col-span-2 xl:col-span-3 text-center py-16 bg-white dark:bg-slate-900 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
             <ApartmentOutlined className="text-4xl text-slate-300 dark:text-slate-700 block mx-auto mb-3" />
             <p className="text-slate-400 text-xs font-semibold">🌱 No clinics converted yet.</p>
             <p className="text-slate-400 text-[10px]">Move leads to "Converted" in the pipeline to start onboarding!</p>
@@ -267,7 +267,7 @@ export default function SalesClinics({ store: propStore }) {
       <Drawer
         open={!!selectedClinic}
         onClose={() => setSelectedClinic(null)}
-        width={480}
+        width={480} styles={{ wrapper: { maxWidth: '100vw' } }}
         destroyOnHidden
         title={
           <div>

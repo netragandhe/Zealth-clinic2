@@ -362,8 +362,7 @@ export default function PractitionerTasks() {
         onCancel={() => setModalOpen(false)}
         footer={null}
         title={<span className="font-bold text-slate-800 dark:text-white text-base">Add Checklist Task</span>}
-        className="documents-modal"
-      >
+        className="documents-modal" style={{ maxWidth: '95vw' }}>
         <Form form={taskForm} layout="vertical" onFinish={handleAddTask}>
           <Form.Item name="title" label={<span className="text-xs font-semibold text-slate-500">Task Title</span>} rules={[{ required: true, message: 'Enter task title' }]}>
             <Input placeholder="e.g. Call plan manager to request funding update" className="rounded-xl h-10" />
@@ -380,7 +379,7 @@ export default function PractitionerTasks() {
             </Select>
           </Form.Item>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Form.Item name="type" label={<span className="text-xs font-semibold text-slate-500">Task Category (Preset or Custom)</span>} rules={[{ required: true, message: 'Select or add category' }]}>
               {renderCategorySelect("type")}
             </Form.Item>
@@ -407,8 +406,7 @@ export default function PractitionerTasks() {
         onCancel={() => { setEditModalOpen(false); setEditingTask(null); }}
         footer={null}
         title={<span className="font-bold text-slate-800 dark:text-white text-base">Edit Checklist Task</span>}
-        className="documents-modal"
-      >
+        className="documents-modal" style={{ maxWidth: '95vw' }}>
         <Form form={editTaskForm} layout="vertical" onFinish={handleUpdateTask}>
           <Form.Item name="title" label={<span className="text-xs font-semibold text-slate-500">Task Title</span>} rules={[{ required: true, message: 'Enter task title' }]}>
             <Input placeholder="Task title..." className="rounded-xl h-10" />
@@ -425,7 +423,7 @@ export default function PractitionerTasks() {
             </Select>
           </Form.Item>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Form.Item name="type" label={<span className="text-xs font-semibold text-slate-500">Category Type</span>} rules={[{ required: true }]}>
               {renderCategorySelect("type")}
             </Form.Item>
@@ -463,8 +461,7 @@ export default function PractitionerTasks() {
           setEditingCategoryNew('')
         }}
         footer={null}
-        title={<span className="font-bold text-slate-800 dark:text-white text-base flex items-center gap-2"><TagOutlined className="text-[#8C4BFF]" /> Manage & Edit Task Categories</span>}
-      >
+        title={<span className="font-bold text-slate-800 dark:text-white text-base flex items-center gap-2"><TagOutlined className="text-[#8C4BFF]" /> Manage & Edit Task Categories</span>} style={{ maxWidth: '95vw' }}>
         <div className="space-y-4 pt-2 font-sans">
           <p className="text-xs text-slate-400 m-0">
             Edit existing category labels or add custom ones. Any changes will automatically update all associated tasks.

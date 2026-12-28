@@ -914,8 +914,7 @@ export default function HeadAdminAdminManagement() {
                 </Space>
               )
             }
-          ]}
-        />
+          ]} scroll={{ x: 'max-content' }} />
       </Card>
 
       {/* ── Add Admin Modal ── */}

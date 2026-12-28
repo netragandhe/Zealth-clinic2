@@ -241,8 +241,8 @@ function SalesCalendarView({ store, navigate }) {
       {/* ── Search & Date Navigation Row ── */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         {/* Date Navigation */}
-        <div className="flex items-center gap-3">
-          <h2 className="text-lg font-black text-slate-800 dark:text-white m-0 min-w-[150px]">
+        <div className="flex flex-wrap items-center gap-2 md:gap-3">
+          <h2 className="text-sm sm:text-lg font-black text-slate-800 dark:text-white m-0 sm:min-w-[150px]">
             {currentWeek.format('MMMM YYYY')}
           </h2>
           <div className="flex items-center gap-1">
@@ -289,7 +289,7 @@ function SalesCalendarView({ store, navigate }) {
           return (
             <Card
               key={idx}
-              className={`border rounded-2xl shadow-sm min-h-[380px] flex flex-col transition-all overflow-hidden hover:shadow-md ${
+              className={`border rounded-2xl shadow-sm min-h-[180px] sm:min-h-[260px] xl:min-h-[380px] flex flex-col transition-all overflow-hidden hover:shadow-md ${
                 isToday
                   ? 'border-[#8C4BFF] bg-[#8C4BFF]/5 dark:bg-[#241A42]/10'
                   : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900'
@@ -385,7 +385,7 @@ function SalesCalendarView({ store, navigate }) {
               <p className="text-[10px] text-slate-400 mt-0.5">Scheduled on {selectedEvent.date} at {selectedEvent.time}</p>
             </div>
             
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Clinic Name</span>
                 <span className="text-slate-800 dark:text-white font-bold text-sm block mt-1">{selectedEvent.clinic}</span>
@@ -396,7 +396,7 @@ function SalesCalendarView({ store, navigate }) {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Meeting Type</span>
                 <Tag color="purple" className="m-0 border-none font-bold text-[9px] uppercase px-2.5 mt-1">{selectedEvent.type}</Tag>
@@ -453,7 +453,7 @@ function SalesCalendarView({ store, navigate }) {
             label={<span className="text-slate-500 font-bold text-[11px] uppercase tracking-wider">Clinic / Prospect Name *</span>}
             rules={[{ required: true, message: 'Please enter clinic name' }]}
           >
-            <Select showSearch placeholder="Select from leads or type new" optionFilterProp="children" dropdownMatchSelectWidth={false} className="rounded-xl">
+            <Select showSearch placeholder="Select from leads or type new" optionFilterProp="children" popupMatchSelectWidth={true} className="rounded-xl">
               {store.leads.map(l => (
                 <Option key={l.id} value={l.name}>{l.name}</Option>
               ))}
@@ -468,7 +468,7 @@ function SalesCalendarView({ store, navigate }) {
             <Input placeholder="e.g. James Bradley" className="rounded-xl h-10 border-slate-200 dark:bg-slate-900 dark:border-slate-800 dark:text-white" />
           </Form.Item>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Form.Item
               name="date"
               label={<span className="text-slate-500 font-bold text-[11px] uppercase tracking-wider">Date *</span>}
@@ -486,7 +486,7 @@ function SalesCalendarView({ store, navigate }) {
             </Form.Item>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Form.Item
               name="type"
               label={<span className="text-slate-500 font-bold text-[11px] uppercase tracking-wider">Meeting Type *</span>}
@@ -693,7 +693,7 @@ function SuperAdminCalendarPageInner({ store, navigate, location }) {
   // Custom work hours (Default: 9:00am - 5:00pm)
   const [workStartHour, setWorkStartHour] = useState(9)
   const [workEndHour, setWorkEndHour] = useState(17)
-  const [showMiniCalendar, setShowMiniCalendar] = useState(true)
+  const [showMiniCalendar, setShowMiniCalendar] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1024 : true))
   const [selectedPractitioners, setSelectedPractitioners] = useState(
     store.practitioners?.map(p => p.id) || []
   )
@@ -957,7 +957,7 @@ function SuperAdminCalendarPageInner({ store, navigate, location }) {
   }, [location.search, store.patients]);
 
   return (
-    <div className="flex flex-col" style={{ height: 'calc(100vh - 96px)' }}>
+    <div className="flex flex-col min-h-[calc(100vh-96px)] lg:h-[calc(100vh-96px)]">
       <style>{`
         /* Selected date marked in purple */
         .ant-picker-calendar-mini .ant-picker-cell-selected .ant-picker-cell-inner,
@@ -991,8 +991,8 @@ function SuperAdminCalendarPageInner({ store, navigate, location }) {
       <div className="flex items-center justify-between pb-4 gap-3 flex-wrap">
 
         {/* Left: Month and Date navigations */}
-        <div className="flex items-center gap-3">
-          <h2 className="text-xl font-extrabold text-slate-800 min-w-[130px] dark:text-white">
+        <div className="flex flex-wrap items-center gap-2 md:gap-3">
+          <h2 className="text-base sm:text-xl font-extrabold text-slate-800 sm:min-w-[130px] dark:text-white">
             {weekStart.format('MMMM YYYY')}
           </h2>
           <div className="flex items-center gap-1">
@@ -1046,7 +1046,7 @@ function SuperAdminCalendarPageInner({ store, navigate, location }) {
             placeholder="Search name, type, diagnosis..."
             value={searchVal}
             onChange={e => setSearchVal(e.target.value)}
-            className="w-52 rounded-full text-xs"
+            className="w-full sm:w-52 rounded-full text-xs"
             style={{ height: 36, borderColor: '#E2E8F0' }}
           />
 
@@ -1079,7 +1079,7 @@ function SuperAdminCalendarPageInner({ store, navigate, location }) {
             placement="bottomRight"
             title={<span className="text-sm font-bold text-slate-800 dark:text-white">Calendar Settings</span>}
             content={
-              <div className="flex flex-col gap-4 w-64 pt-2">
+              <div className="flex flex-col gap-4 w-[calc(100vw-3rem)] max-w-64 pt-2">
                 <div>
                   <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">Visible Days</span>
                   <Select
@@ -1140,9 +1140,9 @@ function SuperAdminCalendarPageInner({ store, navigate, location }) {
       </div>
 
       {/* ── Main Workspace split container ── */}
-      <div className="flex-grow flex gap-4 overflow-hidden h-full">
+      <div className="flex-grow flex flex-col lg:flex-row gap-4 lg:overflow-hidden min-h-0">
         {showMiniCalendar && (
-          <div className="w-64 flex-shrink-0 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-4 rounded-2xl shadow-sm flex flex-col h-full overflow-y-auto">
+          <div className="w-full lg:w-64 flex-shrink-0 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-4 rounded-2xl shadow-sm flex flex-col max-h-[300px] lg:max-h-none lg:h-full overflow-y-auto">
             <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-3 select-none">
               Quick Navigation
             </span>
@@ -1208,7 +1208,7 @@ function SuperAdminCalendarPageInner({ store, navigate, location }) {
         <div className="flex-grow overflow-x-auto h-full flex flex-col">
           <div 
             className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col dark:bg-slate-900 dark:border-slate-800 h-full"
-            style={{ minWidth: Math.max(750, visibleDays.length * activePractitionerObjects.length * 90) }}
+            style={{ minWidth: visibleDays.length === 1 && activePractitionerObjects.length <= 2 ? undefined : Math.max(750, visibleDays.length * activePractitionerObjects.length * 90) }}
           >
         
         {/* Days Header */}
@@ -1216,7 +1216,7 @@ function SuperAdminCalendarPageInner({ store, navigate, location }) {
           className="grid border-b border-slate-100 flex-shrink-0 dark:border-slate-800"
           style={{ gridTemplateColumns: `80px repeat(${visibleDays.length}, 1fr)` }}
         >
-          <div className="py-3 border-r border-slate-100 dark:border-slate-800" />
+          <div className="py-3 border-r border-slate-100 dark:border-slate-800 sticky left-0 z-20 bg-white dark:bg-slate-900" />
           {visibleDays.map((day, i) => {
             const isToday = day.isSame(today, 'day')
             const isSelected = day.isSame(weekStart, 'day')
@@ -1229,7 +1229,7 @@ function SuperAdminCalendarPageInner({ store, navigate, location }) {
             return (
               <div 
                 key={i} 
-                className={`py-2 text-center border-r last:border-r-0 transition-colors flex flex-col justify-between ${highlightClass}`}
+                className={`py-2 px-1 text-center border-r last:border-r-0 transition-colors flex flex-col justify-between ${highlightClass}`}
               >
                 <div className={`text-[11px] font-extrabold uppercase tracking-wider ${isSelected ? 'text-[#8C4BFF] dark:text-[#A78BFA]' : isToday ? 'text-blue-500' : 'text-slate-500 dark:text-slate-400'}`}>
                   {formatCustomDate(day)}
@@ -1268,7 +1268,7 @@ function SuperAdminCalendarPageInner({ store, navigate, location }) {
                 }}
               >
                 {/* Hours Label Column */}
-                <div className="border-r border-slate-100 flex items-start justify-end pr-3 pt-1 dark:border-slate-800">
+                <div className="border-r border-slate-100 flex items-start justify-end pr-2 sm:pr-3 pt-1 dark:border-slate-800 sticky left-0 z-10 bg-white dark:bg-slate-900">
                   {label && (
                     <span className="text-[10px] font-semibold text-slate-400 select-none">
                       {label}
@@ -1458,7 +1458,7 @@ function SuperAdminCalendarPageInner({ store, navigate, location }) {
           setDefaultSlot(null)
           setCreateModalVisible(true)
         }}
-        className="fixed bottom-8 right-8 w-14 h-14 bg-[#8C4BFF] hover:bg-[#7b41e3] text-white rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-105 z-50"
+        className="fixed bottom-4 right-4 sm:bottom-8 sm:right-8 w-12 h-12 sm:w-14 sm:h-14 bg-[#8C4BFF] hover:bg-[#7b41e3] text-white rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-105 z-30"
         title="Add Appointment"
       >
         <PlusOutlined style={{ fontSize: 24 }} />
