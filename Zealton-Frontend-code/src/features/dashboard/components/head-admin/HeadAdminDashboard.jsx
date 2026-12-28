@@ -584,7 +584,7 @@ export default function HeadAdminDashboard({ store, navigate }) {
                       key={msg.id}
                       className={`p-4 rounded-2xl border transition-all ${
                         isAdmin
-                          ? 'bg-slate-50/50 dark:bg-slate-955/20 border-slate-100 dark:border-slate-800'
+                          ? 'bg-slate-50/50 dark:bg-slate-950/40 border-slate-100 dark:border-slate-800'
                           : 'bg-[#8C4BFF]/5 dark:bg-[#8C4BFF]/10 border-[#8C4BFF]/10'
                       }`}
                     >
@@ -608,11 +608,11 @@ export default function HeadAdminDashboard({ store, navigate }) {
                             </Tag>
                           )}
                         </div>
-                        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold whitespace-nowrap">
+                        <span className="text-[10px] text-slate-400 dark:text-slate-400 font-semibold whitespace-nowrap">
                           {msg.timestamp}
                         </span>
                       </div>
-                      <p className="text-slate-600 dark:text-slate-350 text-xs m-0 font-semibold leading-relaxed">
+                      <p className="text-slate-600 dark:text-slate-300 text-xs m-0 font-semibold leading-relaxed">
                         {msg.message}
                       </p>
                     </div>
