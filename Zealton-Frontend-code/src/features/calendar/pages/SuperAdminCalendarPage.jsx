@@ -918,6 +918,7 @@ function SuperAdminCalendarPageInner({ store, navigate, location }) {
         ...appt,
         date: dayObj.format('YYYY-MM-DD'),
         time: `${hh}:${mm}`,
+        startTime: `${hh}:${mm}`,
         endTime: appt.endTime ? dayjs(`${dayObj.format('YYYY-MM-DD')}T${hh}:${mm}`).add(1, 'hour').format('HH:mm') : undefined
       }
       try {
@@ -1338,6 +1339,7 @@ function SuperAdminCalendarPageInner({ store, navigate, location }) {
                                       ...appt,
                                       date: day.format('YYYY-MM-DD'),
                                       time: `${hh}:${mm}`,
+                                      startTime: `${hh}:${mm}`,
                                       endTime: appt.endTime ? dayjs(`${day.format('YYYY-MM-DD')}T${hh}:${mm}`).add(1, 'hour').format('HH:mm') : undefined,
                                       practitionerId: prac.id
                                     };

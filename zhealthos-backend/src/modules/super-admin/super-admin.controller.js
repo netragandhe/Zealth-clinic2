@@ -806,6 +806,11 @@ const updateAdmin = async (req, res, next) => {
     const { id } = req.params
     const { name, email, phone, role, status, password } = req.body
 
+    const existingUser = await prisma.user.findUnique({ where: { id } })
+    if (!existingUser) {
+      return res.status(404).json({ success: false, message: 'Admin not found' })
+    }
+
     const data = {}
     if (name) data.name = name
     if (email) data.email = email.toLowerCase()
@@ -815,23 +820,68 @@ const updateAdmin = async (req, res, next) => {
         data.role = 'CLINIC_ADMIN'
       } else if (role === 'Admin' || role === 'Super Admin' || role === 'SUPER_ADMIN') {
         data.role = 'SUPER_ADMIN'
+      } else if (role === 'Salesperson' || role === 'Sales Executive' || role === 'SALES_EXECUTIVE' || role === 'sales') {
+        data.role = 'SALES_EXECUTIVE'
       } else if (role === 'Doctor' || role === 'PRACTITIONER') {
         data.role = 'PRACTITIONER'
       }
     }
-    if (status) data.status = status === 'Suspended' ? 'SUSPENDED' : status === 'Inactive' ? 'INACTIVE' : 'ACTIVE'
+    if (status) {
+      const upperStatus = String(status).trim().toUpperCase()
+      data.status = upperStatus === 'SUSPENDED' ? 'SUSPENDED' : upperStatus === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE'
+    }
     if (password) {
       const salt = await bcrypt.genSalt(10)
       data.passwordHash = await bcrypt.hash(password, salt)
     }
 
-    // Get current user email before update to match clinic table
-    const existingUser = await prisma.user.findUnique({ where: { id } })
+    const isPrimaryAdmin = String(existingUser.email || '').toLowerCase().trim() === 'admin@zhealth.com'
+    const isSelf = Boolean(req.user && (req.user.userId === id || req.user.id === id))
+    const isSuspendingOrDeactivating = Boolean(data.status && data.status !== 'ACTIVE')
+    const isChangingRole = Boolean(data.role && data.role !== existingUser.role)
+
+    if ((isSuspendingOrDeactivating || isChangingRole) && (isPrimaryAdmin || isSelf)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Primary Super Admin (admin@zhealth.com) or your own logged-in account cannot be suspended, deactivated, or have its role changed.'
+      })
+    }
+
+    const isCurrentlyActiveSuperAdmin =
+      existingUser.role === 'SUPER_ADMIN' && String(existingUser.status || '').toUpperCase() === 'ACTIVE'
+    if (isCurrentlyActiveSuperAdmin && (isSuspendingOrDeactivating || (data.role && data.role !== 'SUPER_ADMIN'))) {
+      const activeSuperAdminCount = await prisma.user.count({
+        where: { role: 'SUPER_ADMIN', status: 'ACTIVE' }
+      })
+      if (activeSuperAdminCount <= 1) {
+        return res.status(400).json({
+          success: false,
+          message: 'Cannot suspend, deactivate, or change the role of the last active Super Admin.'
+        })
+      }
+    }
 
     const updatedAdmin = await prisma.user.update({
       where: { id },
       data,
     })
+
+    if (data.status === 'SUSPENDED') {
+      await prisma.auditLog.create({
+        data: {
+          displayId: `AUD-${Date.now().toString().slice(-6)}`,
+          category: 'Permissions',
+          action: `Admin ${updatedAdmin.name} (${updatedAdmin.email}) suspended by Super Admin`,
+          actor: req.user?.name || 'Super Admin',
+          userId: req.user?.id || req.user?.userId || null,
+          role: req.user?.role || 'SUPER_ADMIN',
+          target: updatedAdmin.email,
+          severity: 'Warning'
+        }
+      }).catch((auditErr) => {
+        console.error('Failed to write auditLog for admin suspend:', auditErr)
+      })
+    }
 
     // Synchronize changes to linked clinic table (contactPerson, email, phone, status)
     const targetEmail = existingUser?.email || updatedAdmin.email
@@ -868,15 +918,40 @@ const deleteAdmin = async (req, res, next) => {
     if (!existing) {
       return res.status(404).json({ success: false, message: 'Admin not found' })
     }
-    if (existing.email === 'admin@zhealth.com' || (req.user && (req.user.userId === id || req.user.id === id))) {
+    const isPrimaryAdmin = String(existing.email || '').toLowerCase().trim() === 'admin@zhealth.com'
+    const isSelf = Boolean(req.user && (req.user.userId === id || req.user.id === id))
+    if (isPrimaryAdmin || isSelf) {
       return res.status(400).json({ success: false, message: 'Primary Super Admin / active account cannot be deleted' })
+    }
+    if (existing.role === 'SUPER_ADMIN' && String(existing.status || '').toUpperCase() === 'ACTIVE') {
+      const activeSuperAdminCount = await prisma.user.count({
+        where: { role: 'SUPER_ADMIN', status: 'ACTIVE' }
+      })
+      if (activeSuperAdminCount <= 1) {
+        return res.status(400).json({ success: false, message: 'Cannot delete the last active Super Admin' })
+      }
     }
 
     await prisma.$transaction(async (tx) => {
       await tx.refreshToken.deleteMany({ where: { userId: id } }).catch(() => null)
       await tx.userBranch.deleteMany({ where: { userId: id } }).catch(() => null)
-      await tx.auditLog.updateMany({ where: { actorId: id }, data: { actorId: null } }).catch(() => null)
+      await tx.auditLog.updateMany({ where: { userId: id }, data: { userId: null } }).catch(() => null)
       await tx.user.delete({ where: { id } })
+    })
+
+    await prisma.auditLog.create({
+      data: {
+        displayId: `AUD-${Date.now().toString().slice(-6)}`,
+        category: 'Permissions',
+        action: `Admin ${existing.name} (${existing.email}) deleted by Super Admin`,
+        actor: req.user?.name || 'Super Admin',
+        userId: req.user?.id || req.user?.userId || null,
+        role: req.user?.role || 'SUPER_ADMIN',
+        target: existing.email,
+        severity: 'Warning'
+      }
+    }).catch((auditErr) => {
+      console.error('Failed to write auditLog for admin delete:', auditErr)
     })
 
     res.json({ success: true, message: 'Admin deleted successfully' })

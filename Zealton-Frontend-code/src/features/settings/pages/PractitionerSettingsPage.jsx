@@ -3664,6 +3664,14 @@ function PractitionerSettingsPageInner({ store, navigate, userRole }) {
         <span>Back to Dashboard</span>
       </button>
 
+      {/* Purple Page Title Block */}
+      <div className="bg-[#8C4BFF] border border-[#7B3DE8] p-6 rounded-2xl shadow-sm">
+        <h1 className="text-2xl font-black text-white m-0">Practitioner Settings</h1>
+        <p className="text-white/85 text-xs mt-1 mb-0 font-semibold">
+          Manage your profile, clinical templates, availability, and security preferences.
+        </p>
+      </div>
+
       {/* Settings Container with Left Side Vertical Navigation */}
       <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
         <div className="flex flex-col md:flex-row min-h-[650px]">

@@ -995,19 +995,20 @@ export const useClinicStore = create((set, get) => ({
     }))
   },
   deleteAppointment: async (id) => {
-    try {
-      if (id && !String(id).startsWith('a_')) {
-        const role = (get().userRole || '').toLowerCase()
-        const isPatient = role === 'patient' || window.location.pathname.startsWith('/patient')
+    if (id && !String(id).startsWith('a_')) {
+      const role = (get().userRole || '').toLowerCase()
+      const isPatient = role === 'patient' || window.location.pathname.startsWith('/patient')
+      try {
         if (isPatient) {
           await api.put(`/api/patient/appointments/${id}/cancel`)
         } else {
           const endpoint = role === 'practitioner' ? `/api/practitioner/appointments/${id}` : `/api/clinic-admin/appointments/${id}`
           await api.delete(endpoint)
         }
+      } catch (err) {
+        console.error('❌ Error deleting appointment from DB:', err?.response?.status, err?.message)
+        throw err
       }
-    } catch (err) {
-      console.error('❌ Error deleting appointment from DB:', err?.response?.status, err?.message)
     }
     set((state) => ({
       appointments: (state.appointments || []).filter((a) => a.id !== id),

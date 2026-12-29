@@ -400,10 +400,15 @@ export default function AppointmentDetailsModal({ open, onCancel, appointment, o
     }
   }
 
-  const handleArchive = () => {
-    store.deleteAppointment(appointment.id)
-    toast.success('Appointment archived/removed successfully.')
-    onCancel()
+  const handleArchive = async () => {
+    try {
+      await store.deleteAppointment(appointment.id)
+      toast.success('Appointment archived/removed successfully.')
+      onCancel()
+    } catch (err) {
+      console.error('Failed to archive/remove appointment:', err)
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to archive/remove appointment.')
+    }
   }
 
   const getBasePath = () => {

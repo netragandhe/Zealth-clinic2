@@ -103,14 +103,17 @@ export default function HeadAdminAdminManagement() {
   const fetchAdminsFromBackend = async () => {
     const json = await backendFetch('/super-admin/admins')
     if (json && json.success && Array.isArray(json.data)) {
-      const formatted = json.data.map((item, index) => ({
+      const adminOnly = json.data.filter(
+        (item) => item.role === 'SUPER_ADMIN' || item.role === 'CLINIC_ADMIN'
+      )
+      const formatted = adminOnly.map((item, index) => ({
         id: item.id,
         displayId: item.displayId || `ADM-${String(index + 1).padStart(6, '0')}`,
         name: item.name,
         email: item.email,
         clinic: item.clinic || 'General Platform',
         phone: item.phone || '—',
-        role: item.role === 'SUPER_ADMIN' ? 'Super Admin' : item.role === 'CLINIC_ADMIN' ? 'Clinic Admin' : (item.roleTitle || 'Clinic Admin'),
+        role: item.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Clinic Admin',
         joinDate: item.createdAt ? new Date(item.createdAt).toISOString().split('T')[0] : 'Today',
         lastLogin: 'Never',
         status: item.status === 'SUSPENDED' ? 'Suspended' : item.status === 'INACTIVE' ? 'Inactive' : 'Active',

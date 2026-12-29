@@ -1142,7 +1142,7 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
   }, [location.search, store.patients]);
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-96px)] lg:h-[calc(100vh-96px)]">
+    <div className="flex flex-col min-h-[calc(100vh-96px)] lg:h-[calc(100vh-96px)] lg:min-h-[600px]">
       <style>{`
         /* Selected date marked in purple */
         .ant-picker-calendar-mini .ant-picker-cell-selected .ant-picker-cell-inner,
@@ -1175,6 +1175,9 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
         .ant-picker-calendar-mini .ant-picker-panel .ant-picker-body {
           padding: 4px 0 !important;
         }
+        .ant-picker-calendar-mini .ant-picker-content {
+          height: auto !important;
+        }
         .ant-picker-calendar-mini .ant-picker-content th {
           height: 22px !important;
           line-height: 22px !important;
@@ -1189,7 +1192,25 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
           line-height: 22px !important;
           font-size: 11px !important;
         }
+
+        /* Keep search box 208px on desktop so toolbar controls stay on one row */
+        .prac-cal-search.ant-input-affix-wrapper {
+          width: 100%;
+        }
+        @media (min-width: 640px) {
+          .prac-cal-search.ant-input-affix-wrapper {
+            width: 208px !important;
+          }
+        }
       `}</style>
+
+      {/* ── Purple Page Title Block ── */}
+      <div className="bg-[#8C4BFF] border border-[#7B3DE8] px-5 py-2 rounded-2xl shadow-sm mb-3 flex-shrink-0 flex flex-col sm:flex-row sm:items-baseline sm:gap-3">
+        <h1 className="text-xl font-black text-white m-0">Calendar</h1>
+        <p className="text-white/85 text-xs mt-0.5 sm:mt-0 mb-0 font-semibold">
+          Manage your schedule, practitioner availability, and appointments.
+        </p>
+      </div>
 
       {/* ── Top Toolbar ── */}
       <div className="flex items-center justify-between pb-4 gap-3 flex-wrap">
@@ -1244,13 +1265,13 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
         </div>
 
         {/* Right: Search, view mode select, work hour settings & slot modes */}
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
           <Input
             prefix={<SearchOutlined className="text-slate-300" style={{ fontSize: 13 }} />}
             placeholder="Search name, type, diagnosis..."
             value={searchVal}
             onChange={e => setSearchVal(e.target.value)}
-            className="w-full sm:w-52 rounded-full text-xs"
+            className="prac-cal-search w-full sm:w-[208px] rounded-full text-xs"
             style={{ height: 36, borderColor: '#E2E8F0' }}
           />
 
@@ -1356,53 +1377,14 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
       </div>
 
       {/* ── Main Workspace split container ── */}
-      <div className="flex-grow flex flex-col lg:flex-row gap-4 overflow-hidden h-full">
+      <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-4 overflow-hidden">
         {showMiniCalendar && (
-          <div className="w-full lg:w-64 flex-shrink-0 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-3 rounded-2xl shadow-sm flex flex-col lg:h-full overflow-y-auto max-h-[280px] lg:max-h-none">
-            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-2 select-none">
-              Quick Navigation
-            </span>
-            <div className="border border-slate-100 dark:border-slate-800 rounded-xl p-1.5 bg-slate-50/50 dark:bg-slate-950/20">
-              <ConfigProvider locale={weekStartsOnMonday ? enGB : enUS}>
-                <Calendar
-                  fullscreen={false}
-                  value={(selectedActiveDay || today).locale(weekStartsOnMonday ? 'en-gb' : 'en')}
-                  onChange={(val) => {
-                    const normalized = val.startOf('day')
-                    setWeekStart(normalized)
-                    setSelectedActiveDay(normalized)
-                  }}
-                  headerRender={({ value, onChange }) => {
-                    return (
-                      <div className="flex justify-between items-center mb-2 px-1 select-none">
-                        <span className="font-extrabold text-xs text-slate-700 dark:text-slate-200">
-                          {value.format('MMM YYYY')}
-                        </span>
-                        <div className="flex gap-1">
-                          <Button
-                            size="small"
-                            shape="circle"
-                            icon={<LeftOutlined style={{ fontSize: 9 }} />}
-                            onClick={() => onChange(value.clone().subtract(1, 'month'))}
-                          />
-                          <Button
-                            size="small"
-                            shape="circle"
-                            icon={<RightOutlined style={{ fontSize: 9 }} />}
-                            onClick={() => onChange(value.clone().add(1, 'month'))}
-                          />
-                        </div>
-                      </div>
-                    )
-                  }}
-                />
-              </ConfigProvider>
-            </div>
-            <div className="mt-3 border-t border-slate-100 dark:border-slate-800 pt-3 flex-grow">
+          <div className="w-full lg:w-64 flex-shrink-0 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-3 rounded-2xl shadow-sm flex flex-col min-h-0 overflow-y-auto max-h-[280px] lg:max-h-full">
+            <div className="flex-shrink-0">
               <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-2 select-none">
                 Practitioners
               </span>
-              <div className="space-y-2 overflow-y-auto max-h-[250px] pr-2">
+              <div className="space-y-2 overflow-y-auto max-h-[96px] pr-2">
                 {practitionersLoading && (!store.practitioners || store.practitioners.length === 0) ? (
                   <p className="text-[11px] text-slate-400 font-medium m-0">Loading practitioners...</p>
                 ) : (!store.practitioners || store.practitioners.length === 0) ? (
@@ -1428,12 +1410,53 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
                 )}
               </div>
             </div>
+            <div className="mt-3 border-t border-slate-100 dark:border-slate-800 pt-3">
+              <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-2 select-none">
+                Quick Navigation
+              </span>
+              <div className="border border-slate-100 dark:border-slate-800 rounded-xl p-1.5 bg-slate-50/50 dark:bg-slate-950/20">
+                <ConfigProvider locale={weekStartsOnMonday ? enGB : enUS}>
+                  <Calendar
+                    fullscreen={false}
+                    value={(selectedActiveDay || today).locale(weekStartsOnMonday ? 'en-gb' : 'en')}
+                    onChange={(val) => {
+                      const normalized = val.startOf('day')
+                      setWeekStart(normalized)
+                      setSelectedActiveDay(normalized)
+                    }}
+                    headerRender={({ value, onChange }) => {
+                      return (
+                        <div className="flex justify-between items-center mb-2 px-1 select-none">
+                          <span className="font-extrabold text-xs text-slate-700 dark:text-slate-200">
+                            {value.format('MMM YYYY')}
+                          </span>
+                          <div className="flex gap-1">
+                            <Button
+                              size="small"
+                              shape="circle"
+                              icon={<LeftOutlined style={{ fontSize: 9 }} />}
+                              onClick={() => onChange(value.clone().subtract(1, 'month'))}
+                            />
+                            <Button
+                              size="small"
+                              shape="circle"
+                              icon={<RightOutlined style={{ fontSize: 9 }} />}
+                              onClick={() => onChange(value.clone().add(1, 'month'))}
+                            />
+                          </div>
+                        </div>
+                      )
+                    }}
+                  />
+                </ConfigProvider>
+              </div>
+            </div>
           </div>
         )}
 
-        <div className="flex-grow overflow-x-auto h-full flex flex-col">
+        <div className="flex-1 min-w-0 min-h-0 overflow-x-auto flex flex-col">
           <div
-            className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col dark:bg-slate-900 dark:border-slate-800 h-full"
+            className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col dark:bg-slate-900 dark:border-slate-800 flex-1 min-h-0"
             style={{ minWidth: visibleDays.length === 1 && activePractitionerObjects.length <= 2 ? undefined : Math.max(750, visibleDays.length * activePractitionerObjects.length * 90) }}
           >
 
@@ -1483,7 +1506,7 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
             </div>
 
             {/* Scrollable grid slots */}
-            <div className="overflow-y-auto flex-grow">
+            <div className="overflow-y-auto flex-1 min-h-0">
               {timeSlots.map(({ h, m, label }, slotIdx) => {
                 return (
                   <div
@@ -1595,6 +1618,7 @@ function PractitionerCalendarPageInner({ store, navigate, location }) {
                                     ...appt,
                                     date: day.format('YYYY-MM-DD'),
                                     time: `${hh}:${mm}`,
+                                    startTime: `${hh}:${mm}`,
                                     endTime: appt.endTime ? dayjs(`${day.format('YYYY-MM-DD')}T${hh}:${mm}`).add(1, 'hour').format('HH:mm') : undefined,
                                     practitionerId: prac.id
                                   };
